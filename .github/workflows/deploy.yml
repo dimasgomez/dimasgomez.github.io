@@ -1,0 +1,50 @@
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar o Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Corrigir esbuild e Instalar dependências
+        run: |
+          sed -i -E 's/("esbuild"[[:space:]]*:[[:space:]]*)"[~^]?0\.25\.[0-9]+"/\1"^0.28.0"/' package.json
+          npm install --force
+
+      - name: Construir o jogo (Build)
+        run: npm run build
+
+      - name: Configurar o Pages
+        uses: actions/configure-pages@v4
+
+      - name: Fazer upload dos arquivos do jogo
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist' # O Vite salva tudo pronto aqui dentro
+
+      - name: Publicar no ar!
+        id: deployment
+        uses: actions/deploy-pages@v4
