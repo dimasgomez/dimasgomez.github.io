@@ -1,0 +1,170 @@
+{
+  // ============================================================================
+  // Manifesto de Áudio Local (.wav) — Scoundrel
+  // ============================================================================
+  // Como usar:
+  // 1. Coloque seus arquivos .wav na pasta correspondente dentro de
+  //    /public/assets/audio/ (ex.: /public/assets/audio/monsters/ogre_enter.wav).
+  // 2. Remova o "//" da linha correspondente abaixo.
+  //    (O carregador aceita comentários // e vírgula sobrando no último item,
+  //    então você não precisa se preocupar com a vírgula final.)
+  // 3. Enquanto um som permanecer comentado, o jogo usa automaticamente a síntese
+  //    Web Audio exclusiva daquela carta.
+  //
+  // Dica: se preferir detectar arquivos .wav automaticamente sem descomentar
+  // linha por linha, troque "probeAll" para true.
+  // ============================================================================
+  "probeAll": true,
+  "files": [
+    // --------------------------------------------------------------------------
+    // 1. MONSTROS — Entrada (_enter.wav) e Batalha (_battle.wav) por arquétipo
+    // --------------------------------------------------------------------------
+
+    // Estrato I — Os Umbrais Úmidos (2 a 4)
+    // "monsters/slime_enter.wav",          // 2 · Limo (barulho de água / borbulhar)
+    // "monsters/slime_battle.wav",         // 2 · Limo (batalha)
+    // "monsters/goblin_enter.wav",         // 3 · Goblin (guincho / gargalhada aguda)
+    // "monsters/goblin_battle.wav",        // 3 · Goblin (batalha)
+    // "monsters/hobgoblin_enter.wav",      // 4 · Hobgoblin (brado tribal)
+    // "monsters/hobgoblin_battle.wav",     // 4 · Hobgoblin (batalha)
+
+    // Estrato II — As Catacumbas Esquecidas (5 a 7)
+    // "monsters/skeleton_enter.wav",       // 5 · Esqueleto (estalar de ossos)
+    // "monsters/skeleton_battle.wav",      // 5 · Esqueleto (batalha)
+    "monsters/ghoul_enter.wav",          // 6 · Carniçal (silvo necrófago)
+    // "monsters/ghoul_battle.wav",         // 6 · Carniçal (batalha)
+    "monsters/ogre_enter.wav",           // 7 · Ogro (rugido grave)
+    // "monsters/ogre_battle.wav",          // 7 · Ogro (batalha)
+
+    // Estrato III — O Abismo Subterrâneo (8 a 10)
+    // "monsters/wraith_enter.wav",         // 8 · Espectro (lamento espectral)
+    // "monsters/wraith_battle.wav",        // 8 · Espectro (batalha)
+    "monsters/troll_enter.wav",          // 9 · Troll (rosnado gutural)
+    // "monsters/troll_battle.wav",         // 9 · Troll (batalha)
+    "monsters/succubus_enter.wav",       // 10 · Íncubo / Súcubo (sussurro abissal)
+    // "monsters/succubus_battle.wav",      // 10 · Íncubo / Súcubo (batalha)
+
+    // Estrato IV — A Corte de Sangue e o Coração (J, Q, K, A)
+    "monsters/lich_enter.wav",           // J (11) · Lich (maldição arcana)
+    // "monsters/lich_battle.wav",          // J (11) · Lich (batalha)
+    "monsters/vampire_queen_enter.wav",  // Q (12) · Rainha Vampira (riso aristocrático)
+    // "monsters/vampire_queen_battle.wav", // Q (12) · Rainha Vampira (batalha)
+    // "monsters/vampire_king_enter.wav",   // K (13) · Rei Vampiro (imprecação real)
+    // "monsters/vampire_king_battle.wav",  // K (13) · Rei Vampiro (batalha)
+    // "monsters/dragon_enter.wav",         // A (14) · Dragão (rugido primordial)
+    // "monsters/dragon_battle.wav",        // A (14) · Dragão (batalha)
+
+    // --------------------------------------------------------------------------
+    // 2. ARMAS (♦ Ouros 2–10) — Som ao equipar
+    // --------------------------------------------------------------------------
+    // "weapons/dagger.wav",                // 2♦ · Adaga de Ferro
+    // "weapons/short_sword.wav",           // 3♦ · Espada Curta
+    // "weapons/hand_axe.wav",              // 4♦ · Machado de Mão
+    // "weapons/battle_axe.wav",            // 5♦ · Machado de Guerra
+     "weapons/longsword.wav",             // 6♦ · Espada Longa
+    // "weapons/bastard_sword.wav",         // 7♦ · Espada Bastarda
+    // "weapons/halberd.wav",               // 8♦ · Alabarda de Aço
+    // "weapons/greatsword.wav",            // 9♦ · Montante Ancestral
+    // "weapons/runeblade.wav",             // 10♦ · Lâmina Rúnica
+    "weapons/club.wav",                  // Extra · Porrete / Clava
+    // "weapons/spear.wav",                 // Extra · Lança
+
+    // --------------------------------------------------------------------------
+    // 3. POÇÕES (♥ Copas 2–10)
+    // --------------------------------------------------------------------------
+    // "potions/potion_minor.wav",          // 2♥–4♥ · Poções menores (vidrinho)
+    // "potions/potion_greater.wav",        // 5♥–10♥ · Poções maiores / Elixires (som celestial)
+    // "potions/potion_wasted.wav",         // 2ª poção descartada no mesmo turno
+
+    // --------------------------------------------------------------------------
+    // 4. EFEITOS GERAIS DA MESA
+    // --------------------------------------------------------------------------
+    // "sfx/deal.wav",                      // Distribuir cartas da sala
+    // "sfx/flee.wav",                      // Fugir da sala
+    // "sfx/victory.wav",                   // Vitória
+    // "sfx/defeat.wav",                    // Derrota
+
+    // --------------------------------------------------------------------------
+    // 5. SOBRESCRITA INDIVIDUAL POR CARTA (opcional — prioridade máxima)
+    //    Use quando quiser diferenciar ♣ (Paus) de ♠ (Espadas) ou uma carta
+    //    exata de arma/poção.
+    // --------------------------------------------------------------------------
+    // --- Monstros de Paus (♣) ---
+    // "cards/clubs-2_enter.wav",           // 2♣ · Limo Corrosivo (entrada)
+    // "cards/clubs-2_battle.wav",          // 2♣ · Limo Corrosivo (batalha)
+    // "cards/clubs-3_enter.wav",           // 3♣ · Goblin Catador (entrada)
+    // "cards/clubs-3_battle.wav",          // 3♣ · Goblin Catador (batalha)
+    // "cards/clubs-4_enter.wav",           // 4♣ · Hobgoblin Batedor (entrada)
+    // "cards/clubs-4_battle.wav",          // 4♣ · Hobgoblin Batedor (batalha)
+    // "cards/clubs-5_enter.wav",           // 5♣ · Esqueleto Errante (entrada)
+    // "cards/clubs-5_battle.wav",          // 5♣ · Esqueleto Errante (batalha)
+    // "cards/clubs-6_enter.wav",           // 6♣ · Carniçal das Criptas (entrada)
+    // "cards/clubs-6_battle.wav",          // 6♣ · Carniçal das Criptas (batalha)
+    // "cards/clubs-7_enter.wav",           // 7♣ · Ogro das Pedras (entrada)
+    // "cards/clubs-7_battle.wav",          // 7♣ · Ogro das Pedras (batalha)
+    // "cards/clubs-8_enter.wav",           // 8♣ · Espectro das Cinzas (entrada)
+    // "cards/clubs-8_battle.wav",          // 8♣ · Espectro das Cinzas (batalha)
+    // "cards/clubs-9_enter.wav",           // 9♣ · Troll das Cavernas (entrada)
+    // "cards/clubs-9_battle.wav",          // 9♣ · Troll das Cavernas (batalha)
+    // "cards/clubs-10_enter.wav",          // 10♣ · Íncubo Guardião (entrada)
+    // "cards/clubs-10_battle.wav",         // 10♣ · Íncubo Guardião (batalha)
+    // "cards/clubs-11_enter.wav",          // J♣ · Lich Necromante (entrada)
+    // "cards/clubs-11_battle.wav",         // J♣ · Lich Necromante (batalha)
+    // "cards/clubs-12_enter.wav",          // Q♣ · Rainha Vampira Carmesim (entrada)
+    // "cards/clubs-12_battle.wav",         // Q♣ · Rainha Vampira Carmesim (batalha)
+    // "cards/clubs-13_enter.wav",          // K♣ · Rei Vampiro de Ferro (entrada)
+    // "cards/clubs-13_battle.wav",         // K♣ · Rei Vampiro de Ferro (batalha)
+    // "cards/clubs-14_enter.wav",          // A♣ · Dragão das Cinzas (entrada)
+    // "cards/clubs-14_battle.wav",         // A♣ · Dragão das Cinzas (batalha)
+
+    // --- Monstros de Espadas (♠) ---
+    // "cards/spades-2_enter.wav",          // 2♠ · Limo das Sombras (entrada)
+    // "cards/spades-2_battle.wav",         // 2♠ · Limo das Sombras (batalha)
+    // "cards/spades-3_enter.wav",          // 3♠ · Goblin Emboscador (entrada)
+    // "cards/spades-3_battle.wav",         // 3♠ · Goblin Emboscador (batalha)
+    // "cards/spades-4_enter.wav",          // 4♠ · Hobgoblin Sanguinário (entrada)
+    // "cards/spades-4_battle.wav",         // 4♠ · Hobgoblin Sanguinário (batalha)
+    // "cards/spades-5_enter.wav",          // 5♠ · Esqueleto Amaldiçoado (entrada)
+    // "cards/spades-5_battle.wav",         // 5♠ · Esqueleto Amaldiçoado (batalha)
+    // "cards/spades-6_enter.wav",          // 6♠ · Carniçal Voraz (entrada)
+    // "cards/spades-6_battle.wav",         // 6♠ · Carniçal Voraz (batalha)
+    // "cards/spades-7_enter.wav",          // 7♠ · Ogro do Abismo (entrada)
+    // "cards/spades-7_battle.wav",         // 7♠ · Ogro do Abismo (batalha)
+    // "cards/spades-8_enter.wav",          // 8♠ · Espectro Gélido (entrada)
+    // "cards/spades-8_battle.wav",         // 8♠ · Espectro Gélido (batalha)
+    // "cards/spades-9_enter.wav",          // 9♠ · Troll Abissal (entrada)
+    // "cards/spades-9_battle.wav",         // 9♠ · Troll Abissal (batalha)
+    // "cards/spades-10_enter.wav",         // 10♠ · Súcubo Abissal (entrada)
+    // "cards/spades-10_battle.wav",        // 10♠ · Súcubo Abissal (batalha)
+    // "cards/spades-11_enter.wav",         // J♠ · Grão-Lich Arcano (entrada)
+    // "cards/spades-11_battle.wav",        // J♠ · Grão-Lich Arcano (batalha)
+    // "cards/spades-12_enter.wav",         // Q♠ · Rainha Vampira Noturna (entrada)
+    // "cards/spades-12_battle.wav",        // Q♠ · Rainha Vampira Noturna (batalha)
+    // "cards/spades-13_enter.wav",         // K♠ · Rei Vampiro Soberano (entrada)
+    // "cards/spades-13_battle.wav",        // K♠ · Rei Vampiro Soberano (batalha)
+    // "cards/spades-14_enter.wav",         // A♠ · Dragão do Abismo (entrada)
+    // "cards/spades-14_battle.wav",        // A♠ · Dragão do Abismo (batalha)
+
+    // --- Sobrescrita por carta específica de Arma (♦) ---
+    // "cards/diamonds-2.wav",              // 2♦ · Adaga de Ferro
+    // "cards/diamonds-3.wav",              // 3♦ · Espada Curta
+    // "cards/diamonds-4.wav",              // 4♦ · Machado de Mão
+    // "cards/diamonds-5.wav",              // 5♦ · Machado de Guerra
+    // "cards/diamonds-6.wav",              // 6♦ · Espada Longa
+    // "cards/diamonds-7.wav",              // 7♦ · Espada Bastarda
+    // "cards/diamonds-8.wav",              // 8♦ · Alabarda de Aço
+    // "cards/diamonds-9.wav",              // 9♦ · Montante Ancestral
+    // "cards/diamonds-10.wav",             // 10♦ · Lâmina Rúnica
+
+    // --- Sobrescrita por carta específica de Poção (♥) ---
+    // "cards/hearts-2.wav",                // 2♥ · Frasco de Ervas
+    // "cards/hearts-3.wav",                // 3♥ · Tintura Rubra
+    // "cards/hearts-4.wav",                // 4♥ · Poção de Cura
+    // "cards/hearts-5.wav",                // 5♥ · Tônico Vital
+    // "cards/hearts-6.wav",                // 6♥ · Poção Rubi
+    // "cards/hearts-7.wav",                // 7♥ · Bálsamo Sagrado
+    // "cards/hearts-8.wav",                // 8♥ · Elixir Carmesim
+    // "cards/hearts-9.wav",                // 9♥ · Sangue de Fênix
+    // "cards/hearts-10.wav",               // 10♥ · Elixir Real
+  ]
+}

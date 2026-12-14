@@ -1,0 +1,192 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mkdir -p bin dump go/zip
+
+# ==============================================================================
+# Penumbra - Instalador de versão + merge de pacote multimídia
+# Uso: bin/install.sh --version 07 [--media media/] [--force] [--dev]
+# ==============================================================================
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BASE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+VERSION=""
+MEDIA_ARG="media/"
+FORCE=false
+RUN_DEV=false
+
+usage() {
+  cat <<EOF
+Uso: $(basename "$0") --version XX [opções]
+
+Opções obrigatórias:
+  -v, --version XX    Número da versão (ex: 07, até 99)
+
+Opções opcionais:
+  -m, --media DIR     Pasta de mídias externa (padrão: media/)
+  -f, --force         Sobrescreve arquivos caso go/XX já exista
+      --dev           Inicia 'npm run dev' automaticamente ao finalizar
+  -h, --help          Mostra esta ajuda
+
+Exemplo:
+  cd "$BASE_DIR"
+  bin/install.sh --version 07 --media media/
+EOF
+}
+
+# --- Parse dos argumentos ---
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -v|--version)
+      [[ $# -ge 2 ]] || { echo "[ERRO] Faltou o valor de $1" >&2; exit 1; }
+      VERSION="$2"
+      shift 2
+      ;;
+    -m|--media)
+      [[ $# -ge 2 ]] || { echo "[ERRO] Faltou o valor de $1" >&2; exit 1; }
+      MEDIA_ARG="$2"
+      shift 2
+      ;;
+    -f|--force)
+      FORCE=true
+      shift
+      ;;
+    --dev)
+      RUN_DEV=true
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "[ERRO] Opção desconhecida: $1" >&2
+      usage
+      exit 1
+      ;;
+  esac
+done
+
+# --- Validação da versão (01 até 99) ---
+if [[ -z "$VERSION" ]]; then
+  echo "[ERRO] Informe --version XX." >&2
+  usage
+  exit 1
+fi
+
+if [[ ! "$VERSION" =~ ^[0-9]{1,2}$ ]] || (( 10#$VERSION < 1 || 10#$VERSION > 99 )); then
+  echo "[ERRO] Versão inválida: '$VERSION'. Use um número entre 01 e 99." >&2
+  exit 1
+fi
+VERSION="$(printf '%02d' "$((10#$VERSION))")"
+
+# --- Resolução da pasta de mídia ---
+if [[ "$MEDIA_ARG" = /* ]]; then
+  MEDIA_DIR="$MEDIA_ARG"
+elif [[ -d "$PWD/$MEDIA_ARG" ]]; then
+  MEDIA_DIR="$(cd "$PWD/$MEDIA_ARG" && pwd)"
+elif [[ -d "$BASE_DIR/$MEDIA_ARG" ]]; then
+  MEDIA_DIR="$(cd "$BASE_DIR/$MEDIA_ARG" && pwd)"
+else
+  echo "[ERRO] Pasta de mídia não encontrada: $MEDIA_ARG" >&2
+  exit 1
+fi
+
+ZIP_FILE="$BASE_DIR/go/zip/${VERSION}.zip"
+TARGET_DIR="$BASE_DIR/go/${VERSION}"
+ASSETS_DIR="$TARGET_DIR/public/assets"
+DUMP_DIR="$BASE_DIR/dump"
+
+# --- Setup do log em penumbra/dump/yyyymmdd_HHMM.log ---
+mkdir -p "$DUMP_DIR"
+LOG_FILE="$DUMP_DIR/$(date +%Y%m%d_%H%M).log"
+exec > >(tee -a "$LOG_FILE") 2>&1
+
+echo "============================================================"
+echo "Penumbra Installer | $(date '+%Y-%m-%d %H:%M:%S')"
+echo "Versão   : $VERSION"
+echo "Zip      : $ZIP_FILE"
+echo "Destino  : $TARGET_DIR"
+echo "Mídia    : $MEDIA_DIR"
+echo "Log      : $LOG_FILE"
+echo "============================================================"
+
+# --- Checagem de ferramentas ---
+for cmd in unzip npm sed grep; do
+  command -v "$cmd" >/dev/null 2>&1 || {
+    echo "[ERRO] Comando necessário não encontrado: $cmd" >&2
+    exit 1
+  }
+done
+
+# --- 1. Extração do ZIP ---
+if [[ -d "$TARGET_DIR" ]] && [[ -n "$(ls -A "$TARGET_DIR" 2>/dev/null)" ]] && [[ "$FORCE" == false ]]; then
+  echo "[1/5] AVISO: '$TARGET_DIR' já existe e não está vazia. Pulando extração (use --force para reextrair)."
+else
+  if [[ ! -f "$ZIP_FILE" ]]; then
+    echo "[ERRO] Arquivo zip não encontrado: $ZIP_FILE" >&2
+    exit 1
+  fi
+  mkdir -p "$TARGET_DIR"
+  echo "[1/5] Extraindo '$ZIP_FILE' em '$TARGET_DIR'..."
+  unzip -q -o "$ZIP_FILE" -d "$TARGET_DIR"
+
+  # Caso o zip venha com uma subpasta única (ex: 07/package.json), move o conteúdo para a raiz go/07/
+  if [[ ! -f "$TARGET_DIR/package.json" ]]; then
+    shopt -s nullglob dotglob
+    entries=("$TARGET_DIR"/*)
+    if [[ ${#entries[@]} -eq 1 && -d "${entries[0]}" && -f "${entries[0]}/package.json" ]]; then
+      echo "[INFO] Subpasta raiz detectada ('${entries[0]##*/}'). Ajustando estrutura para '$TARGET_DIR'..."
+      mv "${entries[0]}"/* "$TARGET_DIR"/
+      rmdir "${entries[0]}"
+    fi
+    shopt -u nullglob dotglob
+  fi
+fi
+
+# --- 2. Merge das mídias sem sobrescrever manifest.json / arquivos existentes ---
+echo "[2/5] Mesclando mídias em '$ASSETS_DIR' (preservando manifest.json e existentes)..."
+mkdir -p "$ASSETS_DIR"
+
+if command -v rsync >/dev/null 2>&1; then
+  rsync -av --ignore-existing "$MEDIA_DIR/" "$ASSETS_DIR/"
+else
+  # /. copia o conteúdo de media/ (audio, bg, cards) direto em public/assets/, sem criar public/assets/media/
+  cp -rvn "$MEDIA_DIR/." "$ASSETS_DIR/"
+fi
+
+# --- 3. Correção do package.json (esbuild) ---
+cd "$TARGET_DIR"
+if [[ ! -f "package.json" ]]; then
+  echo "[ERRO] 'package.json' não encontrado em '$TARGET_DIR'." >&2
+  exit 1
+fi
+
+echo "[3/5] Verificando 'esbuild' em package.json..."
+if grep -qE '"esbuild"[[:space:]]*:[[:space:]]*"[~^]?0\.25\.[0-9]+"' package.json; then
+  echo "[FIX] Atualizando esbuild (^0.25.x -> ^0.28.0) em package.json..."
+  sed -i -E 's/("esbuild"[[:space:]]*:[[:space:]]*)"[~^]?0\.25\.[0-9]+"/\1"^0.28.0"/' package.json
+else
+  echo "[INFO] Nenhuma referência esbuild 0.25.x encontrada (nada a corrigir)."
+fi
+
+# --- 4. npm install ---
+echo "[4/5] Executando npm install..."
+npm install
+
+# --- 5. Aprovação / bloqueio de install-scripts ---
+echo "[5/5] Configurando npm install-scripts..."
+npm install-scripts approve esbuild protobufjs || echo "[AVISO] Falha ao aprovar esbuild/protobufjs."
+npm install-scripts deny @google/genai || echo "[AVISO] Falha ao negar @google/genai."
+npm install
+
+echo "============================================================"
+echo "Instalação da versão $VERSION concluída!"
+echo "Para testar:"
+echo "  cd \"$TARGET_DIR\" && npm run dev"
+echo "============================================================"
+
+if [[ "$RUN_DEV" == true ]]; then
+  exec npm run dev
+fi

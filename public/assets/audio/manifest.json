@@ -1,0 +1,301 @@
+{
+  // ============================================================================
+  // Manifesto de Áudio Local (.wav / .mp3 / .ogg / .flac) — Penumbra
+  // ============================================================================
+  // Como usar:
+  // 1. Basta colocar seus arquivos de áudio na pasta correspondente dentro de
+  //    /public/assets/audio/ (ex.: /public/assets/audio/monsters/ogre_enter.wav
+  //    ou /public/assets/audio/music/opening.wav).
+  // 2. A detecção automática já vem ativada por padrão ("probeAll": true e
+  //    índice automático do servidor Vite), sem precisar descomentar linha por linha.
+  // 3. Enquanto um som não existir na pasta, o jogo usa automaticamente a síntese
+  //    Web Audio exclusiva daquela carta/travessia (quando aplicável).
+  // ============================================================================
+  "probeAll": true,
+  "files": [
+    // --------------------------------------------------------------------------
+    // 0. ABERTURA, TRILHA SONORA, TRAVESSIA E AMBIENTE DA MASMORRA
+    //    (Também funciona se colocar os arquivos direto na raiz /assets/audio/)
+    // --------------------------------------------------------------------------
+
+    // 0.1 Tela inicial (loop contínuo enquanto estiver no título)
+    // "music/opening.wav",                 // Tema de abertura em loop
+
+    // 0.2 Soundtrack da masmorra (loop aleatório com intervalos curtos;
+    //     você pode adicionar ost_11.wav, ost_12.wav, etc. livremente)
+    // "music/ost_01.wav",
+    // "music/ost_02.wav",
+    // "music/ost_03.wav",
+    // "music/ost_04.wav",
+    // "music/ost_05.wav",
+    // "music/ost_06.wav",
+    // "music/ost_07.wav",
+    // "music/ost_08.wav",
+    // "music/ost_09.wav",
+    // "music/ost_10.wav",
+
+    // 0.3 Travessia de sala (cada entrada numa nova sala: porta, grade de ferro,
+    //     pular fenda, etc.; você pode adicionar room_11.wav, etc.)
+    // "rooms/room_01.wav",
+    // "rooms/room_02.wav",
+    // "rooms/room_03.wav",
+    // "rooms/room_04.wav",
+    // "rooms/room_05.wav",
+    // "rooms/room_06.wav",
+    // "rooms/room_07.wav",
+    // "rooms/room_08.wav",
+    // "rooms/room_09.wav",
+    // "rooms/room_10.wav",
+
+    // 0.4 Som ambiente das salas da dungeon (chamada aleatória durante a partida;
+    //     você pode adicionar amb_11.wav, etc.)
+    // "ambient/amb_01.wav",
+    // "ambient/amb_02.wav",
+    // "ambient/amb_03.wav",
+    // "ambient/amb_04.wav",
+    // "ambient/amb_05.wav",
+    // "ambient/amb_06.wav",
+    // "ambient/amb_07.wav",
+    // "ambient/amb_08.wav",
+    // "ambient/amb_09.wav",
+    // "ambient/amb_10.wav",
+
+    // --------------------------------------------------------------------------
+    // 1. MONSTROS — Duplicados por Naipe/Gênero (_c = ♣ / _s = ♠) + Fallback Base
+    //    Prioridade: cards/<naipe>-<valor> -> monsters/<tipo>_<enter|battle>_<c|s> -> monsters/<tipo>_<enter|battle>
+    //    • Cartas 3–9 e J(11): _c (♣) = versão feminina · _s (♠) = versão masculina
+    //    • Carta 10: 10♣ = succubus_{enter,battle}.wav (fêmea) · 10♠ = incubus_{enter,battle}.wav (macho)
+    //    • Carta Q(12): 2 rainhas (ambas fêmeas) · Carta K(13): 2 reis (ambos machos)
+    //    • Cartas 2 (Slime) e A(14) (Dragões): neutras (sem distinção vocal de gênero; _c/_s opcionais)
+    // --------------------------------------------------------------------------
+
+    // Estrato I — Os Umbrais Úmidos (2 a 4)
+    // "monsters/slime_enter_c.wav",          // 2♣ · Geleia Corrosiva (opcional · neutro · entrada)
+    // "monsters/slime_battle_c.wav",         // 2♣ · Geleia Corrosiva (opcional · neutro · batalha)
+    // "monsters/slime_enter_s.wav",          // 2♠ · Limo das Sombras (opcional · neutro · entrada)
+    // "monsters/slime_battle_s.wav",         // 2♠ · Limo das Sombras (opcional · neutro · batalha)
+    // "monsters/slime_enter.wav",            // 2 · Limo (neutro · compartilhado)
+    // "monsters/slime_battle.wav",           // 2 · Limo (neutro · compartilhado)
+
+    // "monsters/goblin_enter_c.wav",         // 3♣ · Goblina Saqueadora (fêmea · entrada)
+    // "monsters/goblin_battle_c.wav",        // 3♣ · Goblina Saqueadora (fêmea · batalha)
+    // "monsters/goblin_enter_s.wav",         // 3♠ · Goblin Emboscador (macho · entrada)
+    // "monsters/goblin_battle_s.wav",        // 3♠ · Goblin Emboscador (macho · batalha)
+    // "monsters/goblin_enter.wav",           // 3 · Goblin (fallback compartilhado)
+    // "monsters/goblin_battle.wav",          // 3 · Goblin (fallback compartilhado)
+
+    // "monsters/hobgoblin_enter_c.wav",      // 4♣ · Hobgoblina Guerreira (fêmea · entrada)
+    // "monsters/hobgoblin_battle_c.wav",     // 4♣ · Hobgoblina Guerreira (fêmea · batalha)
+    // "monsters/hobgoblin_enter_s.wav",      // 4♠ · Hobgoblin Sanguinário (macho · entrada)
+    // "monsters/hobgoblin_battle_s.wav",     // 4♠ · Hobgoblin Sanguinário (macho · batalha)
+    // "monsters/hobgoblin_enter.wav",        // 4 · Hobgoblin (fallback compartilhado)
+    // "monsters/hobgoblin_battle.wav",       // 4 · Hobgoblin (fallback compartilhado)
+
+    // Estrato II — As Catacumbas Esquecidas (5 a 7)
+    // "monsters/skeleton_enter_c.wav",       // 5♣ · Dama Esqueleto (fêmea · entrada)
+    // "monsters/skeleton_battle_c.wav",      // 5♣ · Dama Esqueleto (fêmea · batalha)
+    // "monsters/skeleton_enter_s.wav",       // 5♠ · Esqueleto Amaldiçoado (macho · entrada)
+    // "monsters/skeleton_battle_s.wav",      // 5♠ · Esqueleto Amaldiçoado (macho · batalha)
+    // "monsters/skeleton_enter.wav",         // 5 · Esqueleto (fallback compartilhado)
+    // "monsters/skeleton_battle.wav",        // 5 · Esqueleto (fallback compartilhado)
+
+    // "monsters/ghoul_enter_c.wav",          // 6♣ · Estriga Carniceira (fêmea · entrada)
+    // "monsters/ghoul_battle_c.wav",         // 6♣ · Estriga Carniceira (fêmea · batalha)
+    // "monsters/ghoul_enter_s.wav",          // 6♠ · Carniçal Voraz (macho · entrada)
+    // "monsters/ghoul_battle_s.wav",         // 6♠ · Carniçal Voraz (macho · batalha)
+    // "monsters/ghoul_enter.wav",            // 6 · Carniçal (fallback compartilhado)
+    // "monsters/ghoul_battle.wav",           // 6 · Carniçal (fallback compartilhado)
+
+    // "monsters/ogre_enter_c.wav",           // 7♣ · Ogra das Pedras (fêmea · entrada)
+    // "monsters/ogre_battle_c.wav",          // 7♣ · Ogra das Pedras (fêmea · batalha)
+    // "monsters/ogre_enter_s.wav",           // 7♠ · Ogro do Abismo (macho · entrada)
+    // "monsters/ogre_battle_s.wav",          // 7♠ · Ogro do Abismo (macho · batalha)
+    // "monsters/ogre_enter.wav",             // 7 · Ogro (fallback compartilhado)
+    // "monsters/ogre_battle.wav",            // 7 · Ogro (fallback compartilhado)
+
+    // Estrato III — O Abismo Subterrâneo (8 a 10)
+    // "monsters/wraith_enter_c.wav",         // 8♣ · Banshee das Cinzas (fêmea · entrada)
+    // "monsters/wraith_battle_c.wav",        // 8♣ · Banshee das Cinzas (fêmea · batalha)
+    // "monsters/wraith_enter_s.wav",         // 8♠ · Espectro Gélido (macho · entrada)
+    // "monsters/wraith_battle_s.wav",        // 8♠ · Espectro Gélido (macho · batalha)
+    // "monsters/wraith_enter.wav",           // 8 · Espectro (fallback compartilhado)
+    // "monsters/wraith_battle.wav",          // 8 · Espectro (fallback compartilhado)
+
+    // "monsters/troll_enter_c.wav",          // 9♣ · Trola das Cavernas (fêmea · entrada)
+    // "monsters/troll_battle_c.wav",         // 9♣ · Trola das Cavernas (fêmea · batalha)
+    // "monsters/troll_enter_s.wav",          // 9♠ · Troll Abissal (macho · entrada)
+    // "monsters/troll_battle_s.wav",         // 9♠ · Troll Abissal (macho · batalha)
+    // "monsters/troll_enter.wav",            // 9 · Troll (fallback compartilhado)
+    // "monsters/troll_battle.wav",           // 9 · Troll (fallback compartilhado)
+
+    // "monsters/succubus_enter.wav",         // 10♣ · Súcubo Guardiã (fêmea · entrada; também aceita succubus_enter_c.wav)
+    // "monsters/succubus_battle.wav",        // 10♣ · Súcubo Guardiã (fêmea · batalha; também aceita succubus_battle_c.wav)
+    // "monsters/incubus_enter.wav",          // 10♠ · Íncubo Abissal (macho · entrada, correspondente de succubus_enter.wav)
+    // "monsters/incubus_battle.wav",         // 10♠ · Íncubo Abissal (macho · batalha, correspondente de succubus_battle.wav)
+
+    // Estrato IV — A Corte de Sangue e o Coração (J, Q, K, A)
+    // "monsters/lich_enter_c.wav",           // J♣ (11) · Feiticeira Lich (fêmea · entrada)
+    // "monsters/lich_battle_c.wav",          // J♣ (11) · Feiticeira Lich (fêmea · batalha)
+    // "monsters/lich_enter_s.wav",           // J♠ (11) · Grão-Lich Arcano (macho · entrada)
+    // "monsters/lich_battle_s.wav",          // J♠ (11) · Grão-Lich Arcano (macho · batalha)
+    // "monsters/lich_enter.wav",             // J (11) · Lich (fallback compartilhado)
+    // "monsters/lich_battle.wav",            // J (11) · Lich (fallback compartilhado)
+
+    // "monsters/vampire_queen_enter_c.wav",  // Q♣ (12) · Rainha Vampira Carmesim (fêmea · entrada)
+    // "monsters/vampire_queen_battle_c.wav", // Q♣ (12) · Rainha Vampira Carmesim (fêmea · batalha)
+    // "monsters/vampire_queen_enter_s.wav",  // Q♠ (12) · Rainha Vampira Noturna (fêmea · entrada)
+    // "monsters/vampire_queen_battle_s.wav", // Q♠ (12) · Rainha Vampira Noturna (fêmea · batalha)
+    // "monsters/vampire_queen_enter.wav",    // Q (12) · Rainhas Vampiras (fallback compartilhado)
+    // "monsters/vampire_queen_battle.wav",   // Q (12) · Rainhas Vampiras (fallback compartilhado)
+
+    // "monsters/vampire_king_enter_c.wav",   // K♣ (13) · Rei Vampiro de Ferro (macho · entrada)
+    // "monsters/vampire_king_battle_c.wav",  // K♣ (13) · Rei Vampiro de Ferro (macho · batalha)
+    // "monsters/vampire_king_enter_s.wav",   // K♠ (13) · Rei Vampiro Soberano (macho · entrada)
+    // "monsters/vampire_king_battle_s.wav",  // K♠ (13) · Rei Vampiro Soberano (macho · batalha)
+    // "monsters/vampire_king_enter.wav",     // K (13) · Reis Vampiros (fallback compartilhado)
+    // "monsters/vampire_king_battle.wav",    // K (13) · Reis Vampiros (fallback compartilhado)
+
+    // "monsters/dragon_enter_c.wav",         // A♣ (14) · Dragoa das Cinzas (opcional · neutro · entrada)
+    // "monsters/dragon_battle_c.wav",        // A♣ (14) · Dragoa das Cinzas (opcional · neutro · batalha)
+    // "monsters/dragon_enter_s.wav",         // A♠ (14) · Dragão do Abismo (opcional · neutro · entrada)
+    // "monsters/dragon_battle_s.wav",        // A♠ (14) · Dragão do Abismo (opcional · neutro · batalha)
+    // "monsters/dragon_enter.wav",           // A (14) · Dragões (neutro · compartilhado)
+    // "monsters/dragon_battle.wav",          // A (14) · Dragões (neutro · compartilhado)
+
+    // --------------------------------------------------------------------------
+    // 2. ARMAS (♦ Ouros 2–10) — Som ao equipar
+    // --------------------------------------------------------------------------
+    // "weapons/dagger.wav",                // 2♦ · Adaga de Ferro
+    // "weapons/short_sword.wav",           // 3♦ · Espada Curta
+    // "weapons/hand_axe.wav",              // 4♦ · Machado de Mão
+    // "weapons/battle_axe.wav",            // 5♦ · Machado de Guerra
+    // "weapons/longsword.wav",             // 6♦ · Espada Longa
+    // "weapons/bastard_sword.wav",         // 7♦ · Espada Bastarda
+    // "weapons/halberd.wav",               // 8♦ · Alabarda de Aço
+    // "weapons/greatsword.wav",            // 9♦ · Montante Ancestral
+    // "weapons/runeblade.wav",             // 10♦ · Lâmina Rúnica
+    // "weapons/club.wav",                  // Extra · Porrete / Clava
+    // "weapons/spear.wav",                 // Extra · Lança
+
+    // --------------------------------------------------------------------------
+    // 3. POÇÕES E PRISIONEIROS (♥ Copas 2–10)
+    // --------------------------------------------------------------------------
+    // "potions/potion_minor.wav",          // 01♥–03♥ · Poções menores (fallback)
+    // "potions/potion_greater.wav",        // 04♥–05♥ · Poções maiores (e fallback 06–10)
+    // "potions/potion_06.wav",             // 6♥ · Jovem Monge (Poção Rubi)
+    // "potions/potion_07.wav",             // 7♥ · Donzela do Reino (Bálsamo Sagrado)
+    // "potions/potion_08.wav",             // 8♥ · Capitão da Guarda (Elixir Carmesim)
+    // "potions/potion_09.wav",             // 9♥ · Suma Sacerdotisa (Sangue de Fênix)
+    // "potions/potion_10.wav",             // 10♥ · Maga da Fênix (Elixir Real)
+    // "potions/potion_wasted.wav",         // 2ª poção descartada no mesmo turno ou tomada com 20 HP
+    // "potions/potion_hover.wav",          // Hover para poções 01♥–05♥ (também aceita sfx/potion_hover.wav)
+    // "potions/06_hover.wav",              // Hover · 6♥ Jovem Monge
+    // "potions/07_hover.wav",              // Hover · 7♥ Donzela do Reino
+    // "potions/08_hover.wav",              // Hover · 8♥ Capitão da Guarda
+    // "potions/09_hover.wav",              // Hover · 9♥ Suma Sacerdotisa
+    // "potions/10_hover.wav",              // Hover · 10♥ Maga da Fênix
+
+    // --------------------------------------------------------------------------
+    // 4. EFEITOS GERAIS DA MESA E HOVER DAS CARTAS
+    // --------------------------------------------------------------------------
+    // "sfx/deal.wav",                      // Distribuir cartas da sala
+    // "sfx/flee.wav",                      // Fugir da sala (randomizado com flee_01..flee_10 se existirem)
+    // "sfx/flee_01.wav",                   // Fuga · variante 01
+    // "sfx/flee_02.wav",                   // Fuga · variante 02
+    // "sfx/flee_03.wav",                   // Fuga · variante 03
+    // "sfx/flee_04.wav",                   // Fuga · variante 04
+    // "sfx/flee_05.wav",                   // Fuga · variante 05
+    // "sfx/flee_06.wav",                   // Fuga · variante 06
+    // "sfx/flee_07.wav",                   // Fuga · variante 07
+    // "sfx/flee_08.wav",                   // Fuga · variante 08
+    // "sfx/flee_09.wav",                   // Fuga · variante 09
+    // "sfx/flee_10.wav",                   // Fuga · variante 10
+    // "sfx/victory.wav",                   // Vitória
+    // "sfx/defeat.wav",                    // Derrota
+    // "sfx/potion_hover.wav",              // Hover em poções 01–05 (alias; canônico: potions/potion_hover.wav)
+    // "sfx/hover_weapon.wav",              // Hover em armas (som metálico)
+    // "sfx/hover_monster.wav",             // Hover em monstros (ou monsters/<tipo>_hover_<c|s>.wav / incubus_hover.wav)
+
+    // --------------------------------------------------------------------------
+    // 5. SOBRESCRITA INDIVIDUAL POR CARTA (opcional — prioridade máxima)
+    //    Use quando quiser sobrescrever diretamente uma carta exata.
+    // --------------------------------------------------------------------------
+    // --- Monstros de Paus (♣) ---
+    // "cards/clubs-2_enter.wav",           // 2♣ · Geleia Corrosiva (entrada)
+    // "cards/clubs-2_battle.wav",          // 2♣ · Geleia Corrosiva (batalha)
+    // "cards/clubs-3_enter.wav",           // 3♣ · Goblina Saqueadora (entrada)
+    // "cards/clubs-3_battle.wav",          // 3♣ · Goblina Saqueadora (batalha)
+    // "cards/clubs-4_enter.wav",           // 4♣ · Hobgoblina Guerreira (entrada)
+    // "cards/clubs-4_battle.wav",          // 4♣ · Hobgoblina Guerreira (batalha)
+    // "cards/clubs-5_enter.wav",           // 5♣ · Dama Esqueleto (entrada)
+    // "cards/clubs-5_battle.wav",          // 5♣ · Dama Esqueleto (batalha)
+    // "cards/clubs-6_enter.wav",           // 6♣ · Estriga Carniceira (entrada)
+    // "cards/clubs-6_battle.wav",          // 6♣ · Estriga Carniceira (batalha)
+    // "cards/clubs-7_enter.wav",           // 7♣ · Ogra das Pedras (entrada)
+    // "cards/clubs-7_battle.wav",          // 7♣ · Ogra das Pedras (batalha)
+    // "cards/clubs-8_enter.wav",           // 8♣ · Banshee das Cinzas (entrada)
+    // "cards/clubs-8_battle.wav",          // 8♣ · Banshee das Cinzas (batalha)
+    // "cards/clubs-9_enter.wav",           // 9♣ · Trola das Cavernas (entrada)
+    // "cards/clubs-9_battle.wav",          // 9♣ · Trola das Cavernas (batalha)
+    // "cards/clubs-10_enter.wav",          // 10♣ · Súcubo Guardiã (entrada)
+    // "cards/clubs-10_battle.wav",         // 10♣ · Súcubo Guardiã (batalha)
+    // "cards/clubs-11_enter.wav",          // J♣ · Feiticeira Lich (entrada)
+    // "cards/clubs-11_battle.wav",         // J♣ · Feiticeira Lich (batalha)
+    // "cards/clubs-12_enter.wav",          // Q♣ · Rainha Vampira Carmesim (entrada)
+    // "cards/clubs-12_battle.wav",         // Q♣ · Rainha Vampira Carmesim (batalha)
+    // "cards/clubs-13_enter.wav",          // K♣ · Rei Vampiro de Ferro (entrada)
+    // "cards/clubs-13_battle.wav",         // K♣ · Rei Vampiro de Ferro (batalha)
+    // "cards/clubs-14_enter.wav",          // A♣ · Dragoa das Cinzas (entrada)
+    // "cards/clubs-14_battle.wav",         // A♣ · Dragoa das Cinzas (batalha)
+
+    // --- Monstros de Espadas (♠) ---
+    // "cards/spades-2_enter.wav",          // 2♠ · Limo das Sombras (entrada)
+    // "cards/spades-2_battle.wav",         // 2♠ · Limo das Sombras (batalha)
+    // "cards/spades-3_enter.wav",          // 3♠ · Goblin Emboscador (entrada)
+    // "cards/spades-3_battle.wav",         // 3♠ · Goblin Emboscador (batalha)
+    // "cards/spades-4_enter.wav",          // 4♠ · Hobgoblin Sanguinário (entrada)
+    // "cards/spades-4_battle.wav",         // 4♠ · Hobgoblin Sanguinário (batalha)
+    // "cards/spades-5_enter.wav",          // 5♠ · Esqueleto Amaldiçoado (entrada)
+    // "cards/spades-5_battle.wav",         // 5♠ · Esqueleto Amaldiçoado (batalha)
+    // "cards/spades-6_enter.wav",          // 6♠ · Carniçal Voraz (entrada)
+    // "cards/spades-6_battle.wav",         // 6♠ · Carniçal Voraz (batalha)
+    // "cards/spades-7_enter.wav",          // 7♠ · Ogro do Abismo (entrada)
+    // "cards/spades-7_battle.wav",         // 7♠ · Ogro do Abismo (batalha)
+    // "cards/spades-8_enter.wav",          // 8♠ · Espectro Gélido (entrada)
+    // "cards/spades-8_battle.wav",         // 8♠ · Espectro Gélido (batalha)
+    // "cards/spades-9_enter.wav",          // 9♠ · Troll Abissal (entrada)
+    // "cards/spades-9_battle.wav",         // 9♠ · Troll Abissal (batalha)
+    // "cards/spades-10_enter.wav",         // 10♠ · Íncubo Abissal (entrada)
+    // "cards/spades-10_battle.wav",        // 10♠ · Íncubo Abissal (batalha)
+    // "cards/spades-11_enter.wav",         // J♠ · Grão-Lich Arcano (entrada)
+    // "cards/spades-11_battle.wav",        // J♠ · Grão-Lich Arcano (batalha)
+    // "cards/spades-12_enter.wav",         // Q♠ · Rainha Vampira Noturna (entrada)
+    // "cards/spades-12_battle.wav",        // Q♠ · Rainha Vampira Noturna (batalha)
+    // "cards/spades-13_enter.wav",         // K♠ · Rei Vampiro Soberano (entrada)
+    // "cards/spades-13_battle.wav",        // K♠ · Rei Vampiro Soberano (batalha)
+    // "cards/spades-14_enter.wav",         // A♠ · Dragão do Abismo (entrada)
+    // "cards/spades-14_battle.wav",        // A♠ · Dragão do Abismo (batalha)
+
+    // --- Sobrescrita por carta específica de Arma (♦) ---
+    // "cards/diamonds-2.wav",              // 2♦ · Adaga de Ferro
+    // "cards/diamonds-3.wav",              // 3♦ · Espada Curta
+    // "cards/diamonds-4.wav",              // 4♦ · Machado de Mão
+    // "cards/diamonds-5.wav",              // 5♦ · Machado de Guerra
+    // "cards/diamonds-6.wav",              // 6♦ · Espada Longa
+    // "cards/diamonds-7.wav",              // 7♦ · Espada Bastarda
+    // "cards/diamonds-8.wav",              // 8♦ · Alabarda de Aço
+    // "cards/diamonds-9.wav",              // 9♦ · Montante Ancestral
+    // "cards/diamonds-10.wav",             // 10♦ · Lâmina Rúnica
+
+    // --- Sobrescrita por carta específica de Poção (♥) ---
+    // "cards/hearts-2.wav",                // 2♥ · Frasco de Ervas
+    // "cards/hearts-3.wav",                // 3♥ · Tintura Rubra
+    // "cards/hearts-4.wav",                // 4♥ · Poção de Cura
+    // "cards/hearts-5.wav",                // 5♥ · Tônico Vital
+    // "cards/hearts-6.wav",                // 6♥ · Poção Rubi
+    // "cards/hearts-7.wav",                // 7♥ · Bálsamo Sagrado
+    // "cards/hearts-8.wav",                // 8♥ · Elixir Carmesim
+    // "cards/hearts-9.wav",                // 9♥ · Sangue de Fênix
+    // "cards/hearts-10.wav",               // 10♥ · Elixir Real
+  ]
+}

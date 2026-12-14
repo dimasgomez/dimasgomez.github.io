@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-table: #111315;
+    --bg-vignette: #08090b;
+    --surface-panel: #191c20;
+    --surface-elevated: #21252b;
+    --card-parchment: #eae2d0;
+    --card-parchment-deep: #dcd0b8;
+    --accent-gold: #c89b3c;
+    --accent-gold-soft: #e0bd72;
+    --accent-crimson: #b91c1c;
+    --accent-crimson-bright: #dc2626;
+    --accent-potion: #15803d;
+    --accent-potion-bright: #22c55e;
+    --hairline: rgba(234, 226, 208, 0.12);
+
+    /* Default (Modo Noturno 🌙): dark graphite card frame with inverted high-contrast text */
+    --card-ink: #f3ead8;
+    --card-ink-strong: #f8f2e6;
+    --card-ink-muted: #b4aa98;
+    --card-ink-subtle: #8c8272;
+    --card-suit-black: #f3ead8;
+    --card-suit-red: #f05c5c;
+    --card-divider: rgba(234, 226, 208, 0.14);
+    --card-inner-border: rgba(200, 155, 60, 0.28);
+    --card-inner-border-weapon: rgba(200, 155, 60, 0.52);
+    --card-inner-border-potion: rgba(240, 92, 92, 0.45);
+    --card-inner-border-boss: rgba(224, 82, 82, 0.56);
+    --card-boss-note: #f27a7a;
+    --card-weapon-note: #e0bd72;
+    --card-unarmed-bg: #1c2026;
+    --card-unarmed-border: rgba(200, 155, 60, 0.34);
+    --card-slain-border: rgba(234, 226, 208, 0.22);
+  }
+
+  /* Modo Diurno ☀️: original parchment card palette */
+  [data-card-theme='day'] {
+    --card-ink: #1a1714;
+    --card-ink-strong: #1a1714;
+    --card-ink-muted: #5b5043;
+    --card-ink-subtle: #7a6d5d;
+    --card-suit-black: #1b1815;
+    --card-suit-red: #9f1d1d;
+    --card-divider: rgba(26, 23, 20, 0.15);
+    --card-inner-border: rgba(26, 23, 20, 0.22);
+    --card-inner-border-weapon: rgba(154, 115, 37, 0.45);
+    --card-inner-border-potion: rgba(159, 29, 29, 0.35);
+    --card-inner-border-boss: rgba(159, 29, 29, 0.5);
+    --card-boss-note: #8c1c1c;
+    --card-weapon-note: #6d5119;
+    --card-unarmed-bg: #dfd3bc;
+    --card-unarmed-border: rgba(200, 155, 60, 0.3);
+    --card-slain-border: rgba(26, 23, 20, 0.3);
+  }
+
+  body {
+    font-family: 'Lora', Georgia, 'Times New Roman', serif;
+    background-color: var(--bg-table);
+    color: #ebe3d2;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Cinzel', Georgia, serif;
+    text-wrap: balance;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.dungeon-table-bg {
+  background-color: #111315;
+  background-image:
+    radial-gradient(ellipse 75% 60% at 50% 24%, rgba(200, 155, 60, 0.085) 0%, rgba(17, 19, 21, 0) 68%),
+    radial-gradient(circle at 50% 50%, transparent 45%, rgba(6, 7, 9, 0.78) 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* Modo Noturno (padrão): dark graphite/obsidian card frame */
+.parchment-card {
+  background-color: #1a1e24;
+  background-image:
+    radial-gradient(circle at 50% 38%, rgba(58, 65, 76, 0.42) 0%, rgba(18, 21, 26, 0.88) 100%),
+    linear-gradient(160deg, rgba(234, 226, 208, 0.06) 0%, rgba(10, 12, 15, 0.45) 100%);
+  color: var(--card-ink);
+}
+
+.parchment-card-royal {
+  background-color: #21181c;
+  background-image:
+    radial-gradient(circle at 50% 36%, rgba(120, 36, 40, 0.28) 0%, rgba(18, 15, 18, 0.92) 100%),
+    linear-gradient(160deg, rgba(200, 155, 60, 0.12) 0%, rgba(120, 24, 28, 0.22) 100%);
+  color: var(--card-ink);
+}
+
+.engraved-frame {
+  box-shadow:
+    0 12px 28px -10px rgba(0, 0, 0, 0.82),
+    0 2px 6px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(234, 226, 208, 0.14);
+}
+
+/* Modo Diurno ☀️: restores exact original parchment surface & frame */
+[data-card-theme='day'] .parchment-card {
+  background-color: #eae2d0;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(255, 252, 245, 0.55) 0%, rgba(212, 198, 171, 0.35) 100%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.25) 0%, rgba(110, 88, 56, 0.09) 100%);
+  color: var(--card-ink);
+}
+
+[data-card-theme='day'] .parchment-card-royal {
+  background-color: #e4dac5;
+  background-image:
+    radial-gradient(circle at 50% 40%, rgba(255, 248, 232, 0.52) 0%, rgba(186, 166, 134, 0.42) 100%),
+    linear-gradient(160deg, rgba(200, 155, 60, 0.14) 0%, rgba(120, 30, 30, 0.1) 100%);
+  color: var(--card-ink);
+}
+
+[data-card-theme='day'] .engraved-frame {
+  box-shadow:
+    0 12px 28px -10px rgba(0, 0, 0, 0.75),
+    0 2px 6px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(26, 23, 20, 0.22);
+}
+
+.engraved-frame-selected {
+  box-shadow:
+    0 0 0 2px #c89b3c,
+    0 0 24px -4px rgba(200, 155, 60, 0.52),
+    0 18px 34px -10px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(200, 155, 60, 0.45);
+}
+
+/* Fluid 4-card room arena:
+   - Up to 1399px (including 1366x768): stays at the 840px baseline (~198x285px per card).
+   - 1400px+ (including 1920x1080): scales smoothly with both viewport width (66vw)
+     and available viewport height so cards reach ~1.5x (~299x430px) at 1080p without vertical scroll. */
+.room-card-arena {
+  width: 100%;
+  max-width: 840px;
+}
+
+@media (min-width: 1400px) {
+  .room-card-arena {
+    max-width: min(100%, 1380px, max(840px, min(66vw, calc((100vh - 355px) * 2.78))));
+    max-width: min(100%, 1380px, max(840px, min(66vw, calc((100dvh - 355px) * 2.78))));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

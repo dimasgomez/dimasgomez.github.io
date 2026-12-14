@@ -1,0 +1,61 @@
+Script started on 2026-12-07 16:59:57-03:00 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="80" LINES="24"]
+[?2004h]0;dimas@apis: ~/Downloads/remix-scoundrel-20261206_08h44[01;32mdimas@apis[00m:[01;34m~/Downloads/remix-scoundrel-20261206_08h44[00m$ fechar seletas[1Pabri[C[C[C[C[C[C[C[C[Cb1freearchiversudo snap install b1freearchiver[A]0;dimas@apis: ~/Downloads/remix-scoundrel-20261206_08h44[01;32mdimas@apis[00m:[01;34m~/Downloads/remix-scoundrel-20261206_08h44[00m$ [11Pb1freearchiver
+[K[A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[1Pabrir seletas[1@fecha[C[C[C[C[C[C[C[C[C[Kfechar seletas[Kls public*/[K[K/assets/ad[Kudio/[K [K -R [A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[KR
+[?2004lpublic/assets/audio:
+manifest.json  [0m[01;34mmonsters[0m  README.md  [01;34msfx[0m  [01;34msounds[0m  [01;34mweapons[0m
+
+public/assets/audio/monsters:
+[00;36m'ghoul_enter (cópia).wav'[0m   [00;36mlich_enter.wav[0m       [00;36mtroll_enter.wav[0m
+ [00;36mghoul_enter_depr.wav[0m       [00;36mogre_battle.wav[0m      [00;36mvampire_queen_enter.wav[0m
+ [00;36mghoul_enter.wav[0m            [00;36mogre_enter.wav[0m
+ [00;36mgoblin_enter.wav[0m           [00;36mskeleton_enter.mp3[0m
+
+public/assets/audio/sfx:
+[00;36mdeal.wav[0m
+
+public/assets/audio/sounds:
+ [00;36m110162__strangely_gnarled__evil_laugh_single_0m09s.wav[0m
+ [00;36m132252__robinhood76__02940-insane-women-laughter.wav[0m
+ [00;36m164906__oberon81__series-of-evil-laughs.mp3[0m
+ [00;36m184599__qubodup__monster-laugh.flac[0m
+ [00;36m189217__starvolt__axe-drop-1-rear.wav[0m
+ [00;36m216675__hitrison__stick-swoosh-whoosh.flac[0m
+ [00;36m238639__mvvoiceacting__female-creepy-goofy-kira-laugh.wav[0m
+ [00;36m253534__nanakisan__evil-laugh-9.wav[0m
+ [00;36m275652__me_is_chaos__female-evil-laughter.wav[0m
+ [00;36m321555__brendan89__regular-arrow-shot-distant-target.wav[0m
+ [00;36m366094__bevibeldesign__succubus-laughter.mp3[0m
+ [00;36m437977__craigsmith__g12-44-elephants-and-tigers.wav[0m
+ [00;36m444444__voices_of_marz__creepy-evil-demon-monster-growl-halloween.mp3[0m
+ [00;36m534954__joedinessound__pickingup_arrows_archery_foley_01.wav[0m
+ [00;36m546391__dreeme__dragon-roar.wav[0m
+ [00;36m559107__agenta1cr__possessed-laugh.wav[0m
+ [00;36m560365__moulaythami__girl-woman-female-laughing-a.wav[0m
+ [00;36m609786__volvion__huge-monster-growl.mp3[0m
+ [00;36m626796__wannymanny__evil-laugh-muahaha.wav[0m
+ [00;36m653581__inmotionaudio__creahmn_zombie01_inmotionaudio_freesamplesunday.wav[0m
+ [00;36m66494__robinhood76__00831-monster-in-face-3.wav[0m
+ [00;36m682382__pnmcarrierailfan__axe-pacts-wood-01.mp3[0m
+ [00;36m725073__artninja__shovel_scrape_or_slide_on_spades_pitched_down.wav[0m
+ [00;36m770037__vrymaa__saber-rubbing-a-potery.wav[0m
+[00;36m'772748__artninja__custom_mediapaja2009_sword_draw_12032024 (1).wav'[0m
+ [00;36m772748__artninja__custom_mediapaja2009_sword_draw_12032024.wav[0m
+ [00;36m774269__loganzsound__wooden_rod_drop.wav[0m
+ [00;36m779213__feveryfox__creepy-woman-laughter-with-echo.wav[0m
+ [00;36m810201__mokasza__draw-sword.mp3[0m
+ [00;36m811310__artninja__crocodile_dinosaur_bellowing_growl_sound_06072025.wav[0m
+ [00;36m811311__artninja__crocodile_roar_like_a_dinosaur_src267.wav[0m
+ [00;36m854111__artninja__custom_unlimited_bladeworks_berserker_roar_sound_05132026.wav[0m
+ [00;36m861688__tommasomotteran__male-human-knight-voice-01-confident-laugh.wav[0m
+ [00;36m861889__artninja__sword_scrape_sink_sounds_main_02232024.wav[0m
+ [00;36m873151__artninja__sword_throat_slitting_sound_10032026.wav[0m
+ [00;36m877685__zenosounds__black-hammer.wav[0m
+ [00;36m879912__woodbetweenstudio__sword-clash-synthesized.wav[0m
+ [00;36m880905__artninja__tanjiro_or_hf_inspired_sword_hits_and_bright_ringouts_sounds_final_11172026.wav[0m[K
+
+public/assets/audio/weapons:
+[00;36mclub.wav[0m  [00;36mknife_drop.wav[0m  [00;36mlongsword.wav[0m
+[?2004h]0;dimas@apis: ~/Downloads/remix-scoundrel-20261206_08h44[01;32mdimas@apis[00m:[01;34m~/Downloads/remix-scoundrel-20261206_08h44[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-07 17:00:17-03:00 [COMMAND_EXIT_CODE="0"]

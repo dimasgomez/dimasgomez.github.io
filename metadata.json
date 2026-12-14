@@ -1,0 +1,8 @@
+{
+  "name": "Penumbra-v1.10",
+  "description": "\"Em 1366x768 as cartas me parecem de um tamanho adequado. Mas em 1920x1080, as cartas ficam pequenas no browser. Creio que 2/3 do tamanho desejável. Procure solucionar essa discrepância. \"",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
