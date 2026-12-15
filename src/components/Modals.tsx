@@ -517,11 +517,62 @@ export function AboutModal({ open, t, onClose }: AboutModalProps) {
 interface SettingsModalProps {
   open: boolean;
   t: Translations;
+  fleeButtonRetractEnabled: boolean;
+  showMoonRetractButton: boolean;
+  perimeterRetractEnabled: boolean;
+  showFooterCards: boolean;
+  onToggleFleeButtonRetract: () => void;
+  onToggleMoonRetractButton: () => void;
+  onTogglePerimeterRetract: () => void;
+  onToggleFooterCards: () => void;
   onClose: () => void;
 }
 
-export function SettingsModal({ open, t, onClose }: SettingsModalProps) {
+export function SettingsModal({
+  open,
+  t,
+  fleeButtonRetractEnabled,
+  showMoonRetractButton,
+  perimeterRetractEnabled,
+  showFooterCards,
+  onToggleFleeButtonRetract,
+  onToggleMoonRetractButton,
+  onTogglePerimeterRetract,
+  onToggleFooterCards,
+  onClose,
+}: SettingsModalProps) {
   if (!open) return null;
+
+  const options = [
+    {
+      id: 'setting-flee-retract',
+      checked: fleeButtonRetractEnabled,
+      label: t.settingsFleeRetractLabel,
+      desc: t.settingsFleeRetractDesc,
+      onChange: onToggleFleeButtonRetract,
+    },
+    {
+      id: 'setting-moon-retract',
+      checked: showMoonRetractButton,
+      label: t.settingsMoonRetractLabel,
+      desc: t.settingsMoonRetractDesc,
+      onChange: onToggleMoonRetractButton,
+    },
+    {
+      id: 'setting-perimeter-retract',
+      checked: perimeterRetractEnabled,
+      label: t.navPerimeterRetract,
+      desc: t.settingsPerimeterRetractDesc,
+      onChange: onTogglePerimeterRetract,
+    },
+    {
+      id: 'setting-footer-cards',
+      checked: showFooterCards,
+      label: t.navFooterCards,
+      desc: t.settingsFooterCardsDesc,
+      onChange: onToggleFooterCards,
+    },
+  ];
 
   return (
     <div
@@ -532,7 +583,7 @@ export function SettingsModal({ open, t, onClose }: SettingsModalProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-[6px] border border-[#c89b3c]/35 bg-[#16191d] p-6 shadow-2xl"
+        className="max-h-[86vh] w-full max-w-md overflow-y-auto rounded-[6px] border border-[#c89b3c]/35 bg-[#16191d] p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4 border-b border-[#eae2d0]/12 pb-4">
@@ -550,10 +601,30 @@ export function SettingsModal({ open, t, onClose }: SettingsModalProps) {
           </button>
         </div>
 
-        <div className="py-8 text-center">
-          <p className="text-sm leading-relaxed text-[#a89e8c]">
-            {t.settingsEmptyNote}
-          </p>
+        <div className="my-5 space-y-2.5">
+          {options.map((opt) => (
+            <label
+              key={opt.id}
+              htmlFor={opt.id}
+              className="flex items-start gap-3 rounded-[5px] border border-[#eae2d0]/10 bg-[#1c2026]/85 px-3.5 py-3 transition-colors hover:border-[#c89b3c]/40 cursor-pointer"
+            >
+              <input
+                id={opt.id}
+                type="checkbox"
+                checked={opt.checked}
+                onChange={opt.onChange}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#c89b3c] cursor-pointer"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-[#f3ead8]">
+                  {opt.label}
+                </span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-[#a89e8c]">
+                  {opt.desc}
+                </span>
+              </span>
+            </label>
+          ))}
         </div>
 
         <div className="flex justify-end border-t border-[#eae2d0]/12 pt-4">
@@ -769,7 +840,7 @@ export function EndGameOverlay({
           </p>
           <p
             className={`font-mono-num mt-1 text-4xl font-bold ${
-              score.total >= 0 ? 'text-[#e0bd72]' : 'text-[#f87171]'
+              isVictory ? 'text-[#e0bd72]' : 'text-[#f87171]'
             }`}
           >
             {score.total > 0 ? `+${score.total}` : score.total}
@@ -785,7 +856,13 @@ export function EndGameOverlay({
       <dl className="mt-3.5 space-y-1.5 text-sm">
         <div className="flex items-center justify-between text-[#e2d9c8]">
           <dt>{t.remainingLife}</dt>
-          <dd className="font-mono-num font-semibold">{score.remainingHp} / 20</dd>
+          <dd
+            className={`font-mono-num font-semibold ${
+              score.remainingHp < 0 ? 'text-[#f87171]' : ''
+            }`}
+          >
+            {score.remainingHp} / 20
+          </dd>
         </div>
         {score.potionBonus > 0 && (
           <div className="flex items-center justify-between text-[#6ee7b7]">

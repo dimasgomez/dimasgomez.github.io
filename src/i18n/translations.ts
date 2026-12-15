@@ -21,6 +21,12 @@ export interface Translations {
   themeDay: string;
   navFooterCards: string;
   navPerimeterRetract: string;
+  settingsFleeRetractLabel: string;
+  settingsFleeRetractDesc: string;
+  settingsMoonRetractLabel: string;
+  settingsMoonRetractDesc: string;
+  settingsPerimeterRetractDesc: string;
+  settingsFooterCardsDesc: string;
   muteLabel: string;
   mutedLabel: string;
   muteTooltip: string;
@@ -151,6 +157,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     themeDay: 'Modo Diurno ☀️',
     navFooterCards: 'Listar cartas no rodapé',
     navPerimeterRetract: 'Recolher nos cantos da tela',
+    settingsFleeRetractLabel: 'Recolher no botão (F)ugir',
+    settingsFleeRetractDesc:
+      'Oculta as cartas momentaneamente ao passar o mouse ou selecionar (F)ugir com o teclado (somente quando fugir estiver disponível).',
+    settingsMoonRetractLabel: 'Ativar botão da lua cheia 🌕️',
+    settingsMoonRetractDesc:
+      'Exibe o botão clássico (R)ecolher no canto superior direito, ao lado do ícone de som.',
+    settingsPerimeterRetractDesc:
+      'Oculta as cartas ao encostar o cursor nos extremos da tela.',
+    settingsFooterCardsDesc:
+      'Exibe a lista de cartas restantes no rodapé da tela durante a partida.',
     muteLabel: 'Mute',
     mutedLabel: 'Mudo',
     muteTooltip: 'Silenciar som e música',
@@ -305,6 +321,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     themeDay: 'Day Mode ☀️',
     navFooterCards: 'List cards in footer',
     navPerimeterRetract: 'Retract at screen edges',
+    settingsFleeRetractLabel: 'Retract on (F)lee button',
+    settingsFleeRetractDesc:
+      'Momentarily hides room cards when hovering or selecting (F)lee with the keyboard (only while fleeing is available).',
+    settingsMoonRetractLabel: 'Enable full-moon button 🌕️',
+    settingsMoonRetractDesc:
+      'Shows the classic (R)etract button in the top-right corner beside the sound icon.',
+    settingsPerimeterRetractDesc:
+      'Hides room cards when moving the pointer to the outer edges of the screen.',
+    settingsFooterCardsDesc:
+      'Displays the remaining deck tracker in the footer during gameplay.',
     muteLabel: 'Mute',
     mutedLabel: 'Muted',
     muteTooltip: 'Mute sound and music',

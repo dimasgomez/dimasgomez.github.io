@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { findStrongestMonster } from './audio/cardAudioCatalog';
@@ -50,6 +50,8 @@ const STORAGE_ART_MODE = 'penumbra_art_mode_v1';
 const STORAGE_CARD_THEME = 'penumbra_card_theme_v1';
 const STORAGE_FOOTER_CARDS = 'penumbra_footer_cards_v1';
 const STORAGE_PERIMETER_RETRACT = 'penumbra_perimeter_retract_v1';
+const STORAGE_MOON_RETRACT_BTN = 'penumbra_moon_retract_btn_v1';
+const STORAGE_FLEE_BUTTON_RETRACT = 'penumbra_flee_button_retract_v1';
 const STORAGE_BEST = 'scoundrel_best_score_v1';
 
 const FLEE_TRANSITION_MS = 3000;
@@ -143,6 +145,12 @@ export default function App() {
   const [perimeterRetractEnabled, setPerimeterRetractEnabled] = useState<boolean>(() =>
     readStoredBool(STORAGE_PERIMETER_RETRACT, false)
   );
+  const [showMoonRetractButton, setShowMoonRetractButton] = useState<boolean>(() =>
+    readStoredBool(STORAGE_MOON_RETRACT_BTN, false)
+  );
+  const [fleeButtonRetractEnabled, setFleeButtonRetractEnabled] = useState<boolean>(() =>
+    readStoredBool(STORAGE_FLEE_BUTTON_RETRACT, true)
+  );
   const [bestScore, setBestScore] = useState<number | null>(readStoredBestScore);
 
   const [gameState, setGameState] = useState<GameState>(() => createTitleGameState());
@@ -155,6 +163,7 @@ export default function App() {
   const [combatMode, setCombatMode] = useState<CombatMode>('weapon');
   const [isFleeing, setIsFleeing] = useState(false);
   const [isRetractHovered, setIsRetractHovered] = useState(false);
+  const [isFleeRetractHovered, setIsFleeRetractHovered] = useState(false);
   const [isPerimeterRetractHovered, setIsPerimeterRetractHovered] = useState(false);
   const [isRetractTimed, setIsRetractTimed] = useState(false);
   const [retractHoverSuppressed, setRetractHoverSuppressed] = useState(false);
@@ -169,6 +178,11 @@ export default function App() {
   const fleeNarrationTimerRef = useRef<number | null>(null);
   const retractTimerRef = useRef<number | null>(null);
   const roomArenaRef = useRef<HTMLDivElement | null>(null);
+  const hudRowRef = useRef<HTMLDivElement | null>(null);
+  const hudDockRef = useRef<HTMLDivElement | null>(null);
+  const hpZoneRef = useRef<HTMLDivElement | null>(null);
+  const actionsZoneRef = useRef<HTMLDivElement | null>(null);
+  const [equipmentMaxWidth, setEquipmentMaxWidth] = useState<number | null>(null);
   const lastCardIdRef = useRef<string | null>(null);
   const preMuteRef = useRef<{ sfx: boolean; music: boolean }>({ sfx: true, music: true });
 
@@ -213,6 +227,7 @@ export default function App() {
     }
     setIsRetractTimed(false);
     setIsRetractHovered(false);
+    setIsFleeRetractHovered(false);
     setIsPerimeterRetractHovered(false);
     setRetractHoverSuppressed(false);
   }, []);
@@ -264,6 +279,51 @@ export default function App() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  useLayoutEffect(() => {
+    if (gameState.phase === 'TITLE') return;
+
+    const measureEquipmentBudget = () => {
+      const rowEl = hudRowRef.current;
+      const dockEl = hudDockRef.current;
+      const hpEl = hpZoneRef.current;
+      const actionsEl = actionsZoneRef.current;
+      if (!rowEl || !dockEl || !hpEl || !actionsEl) return;
+
+      const rowWidth = rowEl.clientWidth;
+      const hpWidth = hpEl.offsetWidth;
+      const actionsWidth = actionsEl.offsetWidth;
+      const dockStyle = window.getComputedStyle(dockEl);
+      const padX =
+        (parseFloat(dockStyle.paddingLeft) || 0) +
+        (parseFloat(dockStyle.paddingRight) || 0);
+      const borderX =
+        (parseFloat(dockStyle.borderLeftWidth) || 0) +
+        (parseFloat(dockStyle.borderRightWidth) || 0);
+      const gap = parseFloat(dockStyle.columnGap || dockStyle.gap) || 8;
+      // 5 flex items inside dock: [HP] [divider] [Equipment] [divider] [Actions] -> 4 gaps + 2px dividers
+      const fixedExtras = padX + borderX + gap * 4 + 2;
+      const available = Math.max(
+        0,
+        Math.floor(rowWidth - hpWidth - actionsWidth - fixedExtras - 2)
+      );
+      setEquipmentMaxWidth((prev) => (prev === available ? prev : available));
+    };
+
+    measureEquipmentBudget();
+
+    const rowEl = hudRowRef.current;
+    let observer: ResizeObserver | null = null;
+    if (rowEl && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(measureEquipmentBudget);
+      observer.observe(rowEl);
+    }
+    window.addEventListener('resize', measureEquipmentBudget);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measureEquipmentBudget);
+    };
+  }, [gameState.phase]);
 
   useEffect(() => {
     document.title = adminRoute
@@ -325,6 +385,33 @@ export default function App() {
   }, [perimeterRetractEnabled]);
 
   useEffect(() => {
+    if (!showMoonRetractButton) {
+      setIsRetractHovered(false);
+      setIsRetractTimed(false);
+      if (retractTimerRef.current !== null) {
+        window.clearTimeout(retractTimerRef.current);
+        retractTimerRef.current = null;
+      }
+    }
+    try {
+      localStorage.setItem(STORAGE_MOON_RETRACT_BTN, String(showMoonRetractButton));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [showMoonRetractButton]);
+
+  useEffect(() => {
+    if (!fleeButtonRetractEnabled) {
+      setIsFleeRetractHovered(false);
+    }
+    try {
+      localStorage.setItem(STORAGE_FLEE_BUTTON_RETRACT, String(fleeButtonRetractEnabled));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [fleeButtonRetractEnabled]);
+
+  useEffect(() => {
     if (adminRoute) {
       soundEngine.setMusicMode('silent');
     } else if (gameState.phase === 'TITLE') {
@@ -359,6 +446,14 @@ export default function App() {
     }
   }, [gameState.phase, gameState.score, bestScore]);
 
+  const fleeAllowed = canFleeRoom(gameState) && !isFleeing;
+
+  useEffect(() => {
+    if (!fleeAllowed) {
+      setIsFleeRetractHovered(false);
+    }
+  }, [fleeAllowed]);
+
   const retractEligible =
     !isFleeing &&
     gameState.phase !== 'TITLE' &&
@@ -368,10 +463,21 @@ export default function App() {
     !settingsOpen;
 
   const isManualRetracted =
-    retractEligible && ((isRetractHovered && !retractHoverSuppressed) || isRetractTimed);
+    retractEligible &&
+    showMoonRetractButton &&
+    ((isRetractHovered && !retractHoverSuppressed) || isRetractTimed);
+
+  const isFleeButtonActive =
+    retractEligible &&
+    gameState.phase === 'PLAYING' &&
+    fleeAllowed &&
+    (isFleeRetractHovered || keyboardActionFocus === 'flee');
+
+  const isFleeButtonRetracted = fleeButtonRetractEnabled && isFleeButtonActive;
 
   const isRetracted =
     isManualRetracted ||
+    isFleeButtonRetracted ||
     (retractEligible &&
       perimeterRetractEnabled &&
       isPerimeterRetractHovered &&
@@ -876,7 +982,8 @@ export default function App() {
         !event.ctrlKey &&
         !event.metaKey &&
         !event.altKey &&
-        key === 'r'
+        key === 'r' &&
+        showMoonRetractButton
       ) {
         event.preventDefault();
         toggleRetract(false);
@@ -922,14 +1029,8 @@ export default function App() {
     handleToggleMuteAll,
     cancelRetract,
     toggleRetract,
+    showMoonRetractButton,
   ]);
-
-  const fleeAllowed = canFleeRoom(gameState) && !isFleeing;
-
-  const cardsNeededInRoom =
-    gameState.dungeon.length === 0
-      ? gameState.room.length
-      : Math.max(1, 3 - gameState.cardsResolvedThisTurn);
 
   const lastDiscarded =
     gameState.discard.length > 0
@@ -947,13 +1048,15 @@ export default function App() {
     );
   }
 
-  const roomStatusText = isFleeing
-    ? t.fleeing
-    : gameState.dungeon.length === 0
-      ? t.finalRoomNote
-      : `${cardsNeededInRoom} ${t.cardsToPlay}`;
+  const isThreateningUnarmedMonster =
+    !isFleeing &&
+    gameState.phase === 'PLAYING' &&
+    activePreview?.card.category === 'monster' &&
+    !activePreview.canUseWeapon;
 
-  const isBarehandedActive = !gameState.equippedWeapon || combatMode === 'barehanded';
+  const isBarehandedHighlighted =
+    (Boolean(gameState.equippedWeapon) && combatMode === 'barehanded') ||
+    isThreateningUnarmedMonster;
 
   return (
     <CardThemeContext.Provider value={cardTheme}>
@@ -978,18 +1081,14 @@ export default function App() {
         musicEnabled={musicEnabled}
         artMode={artMode}
         cardTheme={cardTheme}
-        showFooterCards={showFooterCards}
-        perimeterRetractEnabled={perimeterRetractEnabled}
+        showMoonRetractButton={showMoonRetractButton}
         turnNumber={gameState.turnNumber}
-        roomStatusText={roomStatusText}
         dungeonCount={gameState.dungeon.length}
-        discardCount={gameState.discard.length}
+        isFleeing={isFleeing}
         onToggleLang={() => setLang((prev) => (prev === 'pt' ? 'en' : 'pt'))}
         onToggleSfx={() => setSfxEnabled((prev) => !prev)}
         onToggleMusic={() => setMusicEnabled((prev) => !prev)}
         onToggleMuteAll={handleToggleMuteAll}
-        onToggleFooterCards={() => setShowFooterCards((prev) => !prev)}
-        onTogglePerimeterRetract={() => setPerimeterRetractEnabled((prev) => !prev)}
         onChangeArtMode={setArtMode}
         onChangeCardTheme={setCardTheme}
         onOpenRules={() => setRulesOpen(true)}
@@ -1024,6 +1123,23 @@ export default function App() {
           setRetractHoverSuppressed(false);
         }}
       />
+
+      {/* Centered top mini-watermark shown when hovering/focusing (F)ugir */}
+      {gameState.phase === 'PLAYING' && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-x-0 top-11 z-40 flex flex-col items-center text-center transition-opacity duration-500 sm:top-2.5 ${
+            isFleeButtonActive ? 'opacity-90' : 'opacity-0'
+          }`}
+        >
+          <span className="font-display text-sm font-bold tracking-[0.14em] text-[#e0bd72] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] sm:text-base">
+            Penumbra
+          </span>
+          <span className="text-[10px] leading-tight tracking-wide text-white/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] sm:text-[11px]">
+            Dimas Gomez, dez.2026
+          </span>
+        </div>
+      )}
 
       {gameState.phase === 'TITLE' ? (
         <div className="relative z-10 flex flex-1 flex-col">
@@ -1211,90 +1327,106 @@ export default function App() {
             </AnimatePresence>
           </div>
 
-          {/* LOWER TABLE: Squeezed unified row (~12-15% side margins) — [HP] | [Weapon + Slain] | [🏃🏼‍♂️ / 👊🏼 / 📥] */}
-          <div
-            data-hud-dock
-            className={`mx-auto flex w-full max-w-[880px] flex-nowrap items-stretch gap-2 overflow-x-auto rounded-[6px] border border-[#eae2d0]/12 bg-[#16191d]/92 p-2 backdrop-blur-xs transition-opacity duration-500 sm:gap-2.5 sm:p-2.5 md:w-[80%] lg:w-[74%] 2xl:max-w-[1080px] 2xl:gap-3.5 2xl:p-3 ${
-              isManualRetracted ? 'opacity-45' : 'opacity-100'
-            }`}
-          >
-            {/* 1. HP + Live Forecast Panel */}
-            <LifeForecastPanel
-              hp={gameState.hp}
-              maxHp={gameState.maxHp}
-              potionUsedThisTurn={gameState.potionUsedThisTurn}
-              preview={activePreview}
-              lang={lang}
-              t={t}
-            />
+          {/* LOWER TABLE: Adaptive single-row dock — [♥️HP] | [Weapon + Dynamic Slain History] | [🏃🏼‍♂️ / 👊🏼] */}
+          <div ref={hudRowRef} className="flex w-full justify-center">
+            <div
+              ref={hudDockRef}
+              data-hud-dock
+              className={`flex w-fit max-w-full flex-nowrap items-stretch gap-1.5 rounded-[6px] border border-[#eae2d0]/12 bg-[#16191d]/92 p-1.5 backdrop-blur-xs transition-opacity duration-500 sm:gap-3 sm:p-2.5 2xl:gap-3.5 2xl:p-3 ${
+                isManualRetracted ? 'opacity-45' : 'opacity-100'
+              }`}
+            >
+              {/* 1. Compact HP + Live Forecast Panel */}
+              <div ref={hpZoneRef} className="flex shrink-0">
+                <LifeForecastPanel
+                  hp={gameState.hp}
+                  maxHp={gameState.maxHp}
+                  potionUsedThisTurn={gameState.potionUsedThisTurn}
+                  preview={activePreview}
+                  lang={lang}
+                  t={t}
+                />
+              </div>
 
-            <div aria-hidden="true" className="w-px shrink-0 bg-[#eae2d0]/10" />
+              <div aria-hidden="true" className="w-px shrink-0 bg-[#eae2d0]/10" />
 
-            {/* 2. Equipped Weapon + Slain Monsters */}
-            <EquipmentZone
-              equippedWeapon={gameState.equippedWeapon}
-              slainStack={gameState.slainStack}
-              artMode={artMode}
-              lang={lang}
-              t={t}
-            />
+              {/* 2. Equipped Weapon + Adaptive Slain Monster History */}
+              <EquipmentZone
+                equippedWeapon={gameState.equippedWeapon}
+                slainStack={gameState.slainStack}
+                artMode={artMode}
+                lang={lang}
+                t={t}
+                maxWidth={equipmentMaxWidth}
+              />
 
-            <div aria-hidden="true" className="w-px shrink-0 bg-[#eae2d0]/10" />
+              <div aria-hidden="true" className="w-px shrink-0 bg-[#eae2d0]/10" />
 
-            {/* 3. Side-by-side action buttons: (F)ugir (🏃🏼‍♂️) ← → Lutar (D)esarmado (👊🏼) */}
-            <div className="flex shrink-0 items-stretch gap-1.5 2xl:gap-2">
-              <button
-                type="button"
-                disabled={!fleeAllowed}
-                onClick={handleFlee}
-                onMouseEnter={() => setKeyboardActionFocus(null)}
-                title={t.fleeActionAlt}
-                aria-label={t.fleeActionAlt}
-                aria-keyshortcuts="f NumpadEnter"
-                className={`flex w-[48px] items-center justify-center rounded-[5px] border transition-all sm:w-[54px] 2xl:w-[64px] ${
-                  isFleeing
-                    ? 'border-[#c89b3c]/70 bg-[#262118] opacity-90 cursor-wait'
-                    : fleeAllowed
-                      ? 'border-[#eae2d0]/28 bg-[#1d2127] hover:border-[#c89b3c] hover:bg-[#252a32] cursor-pointer'
-                      : 'border-[#eae2d0]/10 bg-[#121417]/70 opacity-35 cursor-not-allowed'
-                } ${
-                  keyboardActionFocus === 'flee'
-                    ? 'ring-2 ring-[#e0bd72] border-[#e0bd72] opacity-100'
-                    : ''
-                }`}
-              >
-                <span aria-hidden="true" className="text-xl leading-none sm:text-2xl 2xl:text-[28px]">
-                  🏃🏼‍♂️
-                </span>
-              </button>
+              {/* 3. Vertically stacked action buttons: (F)ugir (🏃🏼‍♂️) above Lutar (D)esarmado (👊🏼) */}
+              <div ref={actionsZoneRef} className="flex shrink-0 flex-col justify-between gap-1.5">
+                <button
+                  type="button"
+                  disabled={!fleeAllowed}
+                  onClick={handleFlee}
+                  onMouseEnter={() => {
+                    setKeyboardActionFocus(null);
+                    if (fleeAllowed) {
+                      setIsFleeRetractHovered(true);
+                    }
+                  }}
+                  onMouseLeave={() => setIsFleeRetractHovered(false)}
+                  title={t.fleeActionAlt}
+                  aria-label={t.fleeActionAlt}
+                  aria-keyshortcuts="f NumpadEnter"
+                  className={`flex h-[38px] w-[38px] items-center justify-center rounded-[5px] border transition-all sm:h-[46px] sm:w-[48px] 2xl:h-[52px] 2xl:w-[54px] ${
+                    isFleeing
+                      ? 'border-[#c89b3c]/70 bg-[#262118] opacity-90 cursor-wait'
+                      : fleeAllowed
+                        ? 'border-[#eae2d0]/28 bg-[#1d2127] hover:border-[#c89b3c] hover:bg-[#252a32] cursor-pointer'
+                        : 'border-[#eae2d0]/10 bg-[#121417]/70 opacity-35 cursor-not-allowed'
+                  } ${
+                    keyboardActionFocus === 'flee'
+                      ? 'ring-2 ring-[#e0bd72] border-[#e0bd72] opacity-100'
+                      : ''
+                  }`}
+                >
+                  <span aria-hidden="true" className="text-base leading-none sm:text-xl 2xl:text-2xl">
+                    🏃🏼‍♂️
+                  </span>
+                </button>
 
-              <button
-                type="button"
-                disabled={!gameState.equippedWeapon || isFleeing}
-                aria-pressed={combatMode === 'barehanded'}
-                onClick={() =>
-                  setCombatMode((prev) => (prev === 'weapon' ? 'barehanded' : 'weapon'))
-                }
-                onMouseEnter={() => setKeyboardActionFocus(null)}
-                title={t.barehandedActionAlt}
-                aria-label={t.barehandedActionAlt}
-                aria-keyshortcuts="d b 0 Numpad0"
-                className={`flex w-[48px] items-center justify-center rounded-[5px] border transition-all sm:w-[54px] 2xl:w-[64px] ${
-                  !gameState.equippedWeapon || isFleeing
-                    ? 'border-[#eae2d0]/12 bg-[#14171b] opacity-40 cursor-not-allowed'
-                    : isBarehandedActive
-                      ? 'border-[#dc2626]/85 bg-[#7f1d1d]/90 shadow-inner ring-1 ring-[#ef4444]/50 hover:bg-[#991b1b] cursor-pointer'
-                      : 'border-[#c89b3c]/45 bg-[#1e2228] opacity-80 hover:border-[#dc2626]/75 hover:bg-[#2a1c1e] hover:opacity-100 cursor-pointer'
-                } ${
-                  keyboardActionFocus === 'barehanded'
-                    ? 'ring-2 ring-[#e0bd72] border-[#e0bd72] opacity-100'
-                    : ''
-                }`}
-              >
-                <span aria-hidden="true" className="text-xl leading-none sm:text-2xl 2xl:text-[28px]">
-                  👊🏼
-                </span>
-              </button>
+                <button
+                  type="button"
+                  disabled={!gameState.equippedWeapon || isFleeing}
+                  aria-pressed={isBarehandedHighlighted}
+                  onClick={() =>
+                    setCombatMode((prev) => (prev === 'weapon' ? 'barehanded' : 'weapon'))
+                  }
+                  onMouseEnter={() => setKeyboardActionFocus(null)}
+                  title={t.barehandedActionAlt}
+                  aria-label={t.barehandedActionAlt}
+                  aria-keyshortcuts="d b 0 Numpad0"
+                  className={`flex h-[38px] w-[38px] items-center justify-center rounded-[5px] border transition-all sm:h-[46px] sm:w-[48px] 2xl:h-[52px] 2xl:w-[54px] ${
+                    isBarehandedHighlighted
+                      ? `border-[#dc2626]/85 bg-[#7f1d1d]/90 opacity-100 shadow-inner ring-1 ring-[#ef4444]/50 ${
+                          !gameState.equippedWeapon || isFleeing
+                            ? 'cursor-not-allowed'
+                            : 'hover:bg-[#991b1b] cursor-pointer'
+                        }`
+                      : !gameState.equippedWeapon || isFleeing
+                        ? 'border-[#eae2d0]/12 bg-[#14171b] opacity-40 cursor-not-allowed'
+                        : 'border-[#c89b3c]/45 bg-[#1e2228] opacity-80 hover:border-[#dc2626]/75 hover:bg-[#2a1c1e] hover:opacity-100 cursor-pointer'
+                  } ${
+                    keyboardActionFocus === 'barehanded'
+                      ? 'ring-2 ring-[#e0bd72] border-[#e0bd72] opacity-100'
+                      : ''
+                  }`}
+                >
+                  <span aria-hidden="true" className="text-base leading-none sm:text-xl 2xl:text-2xl">
+                    👊🏼
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1319,7 +1451,19 @@ export default function App() {
         onClose={() => setBestiaryOpen(false)}
       />
       <AboutModal open={aboutOpen} t={t} onClose={() => setAboutOpen(false)} />
-      <SettingsModal open={settingsOpen} t={t} onClose={() => setSettingsOpen(false)} />
+      <SettingsModal
+        open={settingsOpen}
+        t={t}
+        fleeButtonRetractEnabled={fleeButtonRetractEnabled}
+        showMoonRetractButton={showMoonRetractButton}
+        perimeterRetractEnabled={perimeterRetractEnabled}
+        showFooterCards={showFooterCards}
+        onToggleFleeButtonRetract={() => setFleeButtonRetractEnabled((prev) => !prev)}
+        onToggleMoonRetractButton={() => setShowMoonRetractButton((prev) => !prev)}
+        onTogglePerimeterRetract={() => setPerimeterRetractEnabled((prev) => !prev)}
+        onToggleFooterCards={() => setShowFooterCards((prev) => !prev)}
+        onClose={() => setSettingsOpen(false)}
+      />
         <EndGameOverlay
           state={gameState}
           lang={lang}

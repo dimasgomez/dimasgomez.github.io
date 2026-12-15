@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
-  Frame,
   Globe,
   Home,
   Image as ImageIcon,
   Info,
-  ListChecks,
   Menu,
   Music,
   RotateCcw,
@@ -26,18 +24,14 @@ interface TopBarProps {
   musicEnabled: boolean;
   artMode: CardArtMode;
   cardTheme: CardTheme;
-  showFooterCards: boolean;
-  perimeterRetractEnabled: boolean;
+  showMoonRetractButton: boolean;
   turnNumber: number;
-  roomStatusText: string;
   dungeonCount: number;
-  discardCount: number;
+  isFleeing: boolean;
   onToggleLang: () => void;
   onToggleSfx: () => void;
   onToggleMusic: () => void;
   onToggleMuteAll: () => void;
-  onToggleFooterCards: () => void;
-  onTogglePerimeterRetract: () => void;
   onChangeArtMode: (mode: CardArtMode) => void;
   onChangeCardTheme: (theme: CardTheme) => void;
   onOpenRules: () => void;
@@ -61,18 +55,14 @@ export function TopBar({
   musicEnabled,
   artMode,
   cardTheme,
-  showFooterCards,
-  perimeterRetractEnabled,
+  showMoonRetractButton,
   turnNumber,
-  roomStatusText,
   dungeonCount,
-  discardCount,
+  isFleeing,
   onToggleLang,
   onToggleSfx,
   onToggleMusic,
   onToggleMuteAll,
-  onToggleFooterCards,
-  onTogglePerimeterRetract,
   onChangeArtMode,
   onChangeCardTheme,
   onOpenRules,
@@ -147,29 +137,79 @@ export function TopBar({
         {/* Gameplay single-line room progress (left, bannerless) */}
         {!isTitle && !isEndScreen && (
           <div className="flex min-w-0 items-center gap-2 overflow-x-auto text-[11px] text-[#c7beab] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] sm:gap-2.5 sm:text-xs 2xl:text-sm">
-            <span className="font-display font-semibold tracking-wider text-[#f3ead8] whitespace-nowrap shrink-0">
-              {t.turn} {turnNumber}
+            <span className="whitespace-nowrap shrink-0">
+              <span className="font-display font-semibold tracking-wider text-[#f3ead8]">
+                {t.turn} {turnNumber}:
+              </span>{' '}
+              <span className="font-mono-num text-[#e0bd72]">
+                {dungeonCount}/40 {t.cardsLeft}.
+              </span>
             </span>
-            <span aria-hidden="true" className="text-[#786f61] shrink-0">|</span>
-            <span className="font-mono-num text-[#dfd5c2] whitespace-nowrap shrink-0">
-              {roomStatusText}
-            </span>
-            <span aria-hidden="true" className="text-[#786f61] shrink-0">|</span>
-            <span className="font-mono-num text-[#e0bd72] whitespace-nowrap shrink-0">
-              {t.dungeon} {dungeonCount} {t.cardsLeft}
-            </span>
-            <span aria-hidden="true" className="text-[#786f61] shrink-0">|</span>
-            <span className="font-mono-num text-[#c2b8a6] whitespace-nowrap shrink-0">
-              {t.discard} {discardCount} {t.cardsLeft}
-            </span>
+            {isFleeing && (
+              <>
+                <span aria-hidden="true" className="text-[#786f61] shrink-0">|</span>
+                <span className="font-mono-num text-[#dfd5c2] whitespace-nowrap shrink-0">
+                  {t.fleeing}
+                </span>
+              </>
+            )}
           </div>
         )}
 
-        {/* Right: Hamburger menu button + symmetrical Retract button directly underneath */}
+        {/* Right: Hide (🌕️/🌑), Sound/Mute (🔈️), and Hamburger (☰) aligned side-by-side */}
         <div
           ref={menuContainerRef}
-          className="pointer-events-auto relative flex items-center shrink-0"
+          className="pointer-events-auto relative flex items-center gap-1.5 shrink-0 sm:gap-2"
         >
+          {!isTitle && showMoonRetractButton && onToggleRetract && (
+            <button
+              type="button"
+              disabled={isRetractDisabled}
+              aria-pressed={isRetracted}
+              onClick={() => onToggleRetract(true)}
+              onMouseEnter={() => onRetractHoverStart?.()}
+              onMouseLeave={() => onRetractHoverEnd?.()}
+              title={t.retractActionAlt}
+              aria-label={t.retractActionAlt}
+              aria-keyshortcuts="r"
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-[4px] border shadow-md backdrop-blur-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c89b3c] shrink-0 ${
+                isRetractDisabled
+                  ? 'border-[#eae2d0]/10 bg-[#121519]/60 opacity-35 cursor-not-allowed'
+                  : isRetracted
+                    ? 'border-[#c89b3c]/80 bg-[#262118]/90 text-[#f3d48c] cursor-pointer'
+                    : 'border-[#eae2d0]/18 bg-[#121519]/85 text-[#e5dcc8]/85 hover:border-[#c89b3c]/70 hover:text-[#e0bd72] cursor-pointer'
+              }`}
+            >
+              <span aria-hidden="true" className="text-[15px] leading-none">
+                {isRetracted ? '🌑' : '🌕️'}
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            aria-pressed={!sfxEnabled && !musicEnabled}
+            onClick={onToggleMuteAll}
+            title={
+              !sfxEnabled && !musicEnabled
+                ? `${t.unmuteTooltip} (M)`
+                : `${t.muteTooltip} (M)`
+            }
+            aria-label={!sfxEnabled && !musicEnabled ? t.unmuteTooltip : t.muteTooltip}
+            aria-keyshortcuts="m"
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-[4px] border shadow-md backdrop-blur-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c89b3c] shrink-0 cursor-pointer ${
+              !sfxEnabled && !musicEnabled
+                ? 'border-[#b91c1c]/55 bg-[#1b1214]/88 text-[#e58b8b] hover:border-[#c89b3c]/70 hover:text-[#f6efe0]'
+                : 'border-[#eae2d0]/18 bg-[#121519]/85 text-[#e5dcc8]/85 hover:border-[#c89b3c]/70 hover:text-[#e0bd72]'
+            }`}
+          >
+            {!sfxEnabled && !musicEnabled ? (
+              <VolumeX className="h-4 w-4" />
+            ) : (
+              <Volume2 className="h-4 w-4" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -183,60 +223,6 @@ export function TopBar({
           >
             {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
-
-          {/* Discreet stacked square buttons directly beneath the hamburger: Mute/Sound above Retract */}
-          {!menuOpen && (
-            <div className="absolute top-full right-0 mt-2 flex flex-col gap-2">
-              <button
-                type="button"
-                aria-pressed={!sfxEnabled && !musicEnabled}
-                onClick={onToggleMuteAll}
-                title={
-                  !sfxEnabled && !musicEnabled
-                    ? `${t.unmuteTooltip} (M)`
-                    : `${t.muteTooltip} (M)`
-                }
-                aria-label={!sfxEnabled && !musicEnabled ? t.unmuteTooltip : t.muteTooltip}
-                aria-keyshortcuts="m"
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-[4px] border shadow-md backdrop-blur-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c89b3c] cursor-pointer ${
-                  !sfxEnabled && !musicEnabled
-                    ? 'border-[#b91c1c]/55 bg-[#1b1214]/88 text-[#e58b8b] hover:border-[#c89b3c]/70 hover:text-[#f6efe0]'
-                    : 'border-[#eae2d0]/18 bg-[#121519]/85 text-[#e5dcc8]/85 hover:border-[#c89b3c]/70 hover:text-[#e0bd72]'
-                }`}
-              >
-                {!sfxEnabled && !musicEnabled ? (
-                  <VolumeX className="h-4 w-4" />
-                ) : (
-                  <Volume2 className="h-4 w-4" />
-                )}
-              </button>
-
-              {!isTitle && onToggleRetract && (
-                <button
-                  type="button"
-                  disabled={isRetractDisabled}
-                  aria-pressed={isRetracted}
-                  onClick={() => onToggleRetract(true)}
-                  onMouseEnter={() => onRetractHoverStart?.()}
-                  onMouseLeave={() => onRetractHoverEnd?.()}
-                  title={t.retractActionAlt}
-                  aria-label={t.retractActionAlt}
-                  aria-keyshortcuts="r"
-                  className={`inline-flex h-9 w-9 items-center justify-center rounded-[4px] border shadow-md backdrop-blur-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c89b3c] ${
-                    isRetractDisabled
-                      ? 'border-[#eae2d0]/10 bg-[#121519]/60 opacity-35 cursor-not-allowed'
-                      : isRetracted
-                        ? 'border-[#c89b3c]/80 bg-[#262118]/90 text-[#f3d48c] cursor-pointer'
-                        : 'border-[#eae2d0]/18 bg-[#121519]/85 text-[#e5dcc8]/85 hover:border-[#c89b3c]/70 hover:text-[#e0bd72] cursor-pointer'
-                  }`}
-                >
-                  <span aria-hidden="true" className="text-[15px] leading-none">
-                    📥
-                  </span>
-                </button>
-              )}
-            </div>
-          )}
 
           {/* Compact Dropdown Menu anchored to the right */}
           {menuOpen && (
@@ -378,50 +364,6 @@ export function TopBar({
                   </button>
                 </div>
               </div>
-
-              <div className="my-1.5 border-t border-[#eae2d0]/10" />
-
-              {/* Debug footer card list toggle */}
-              <button
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={showFooterCards}
-                onClick={onToggleFooterCards}
-                className="flex w-full items-center justify-between gap-2.5 rounded-[4px] px-3 py-2 text-left text-xs text-[#d6cdb9] transition-colors hover:bg-[#20242b] hover:text-[#f6efe0] whitespace-nowrap cursor-pointer"
-              >
-                <span className="inline-flex items-center gap-2.5">
-                  <ListChecks
-                    className={`h-3.5 w-3.5 shrink-0 ${
-                      showFooterCards ? 'text-[#c89b3c]' : 'text-[#8f8574] opacity-50'
-                    }`}
-                  />
-                  <span>{t.navFooterCards}</span>
-                </span>
-                <span className="font-mono-num text-[10px] text-[#a89e8c]">
-                  {showFooterCards ? 'ON' : 'OFF'}
-                </span>
-              </button>
-
-              {/* Invisible room perimeter retract toggle (OFF by default) */}
-              <button
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={perimeterRetractEnabled}
-                onClick={onTogglePerimeterRetract}
-                className="flex w-full items-center justify-between gap-2.5 rounded-[4px] px-3 py-2 text-left text-xs text-[#d6cdb9] transition-colors hover:bg-[#20242b] hover:text-[#f6efe0] whitespace-nowrap cursor-pointer"
-              >
-                <span className="inline-flex items-center gap-2.5">
-                  <Frame
-                    className={`h-3.5 w-3.5 shrink-0 ${
-                      perimeterRetractEnabled ? 'text-[#c89b3c]' : 'text-[#8f8574] opacity-50'
-                    }`}
-                  />
-                  <span>{t.navPerimeterRetract}</span>
-                </span>
-                <span className="font-mono-num text-[10px] text-[#a89e8c]">
-                  {perimeterRetractEnabled ? 'ON' : 'OFF'}
-                </span>
-              </button>
 
               <div className="my-1.5 border-t border-[#eae2d0]/10" />
 

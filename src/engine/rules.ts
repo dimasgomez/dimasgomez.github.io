@@ -144,9 +144,9 @@ export function calculateScore(
 
   if (!isVictory) {
     return {
-      total: -remainingMonsterSum,
+      total: hp - remainingMonsterSum,
       isVictory: false,
-      remainingHp: 0,
+      remainingHp: hp,
       potionBonus: 0,
       remainingMonsters,
       remainingMonsterSum,
@@ -251,10 +251,12 @@ export function playCardFromRoom(
 
   // 1. Check Defeat
   if (preview.isLethal || preview.nextHp <= 0) {
-    // Note: if player died on this monster, include remaining room + dungeon monsters in official negative score
+    // Official Scoundrel defeat scoring: keep unclamped negative HP from the fatal blow
+    // (state.hp - damageTaken) and subtract all remaining monsters in the room and dungeon.
+    const unclampedFinalHp = state.hp - preview.damageTaken;
     const score = calculateScore(
       false,
-      0,
+      unclampedFinalHp,
       state.maxHp,
       state.dungeon,
       remainingRoom,
