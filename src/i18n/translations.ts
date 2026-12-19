@@ -159,7 +159,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     navPerimeterRetract: 'Recolher nos cantos da tela',
     settingsFleeRetractLabel: 'Recolher no botão (F)ugir',
     settingsFleeRetractDesc:
-      'Oculta as cartas momentaneamente ao passar o mouse ou selecionar (F)ugir com o teclado (somente quando fugir estiver disponível).',
+      'Oculta as cartas momentaneamente ao passar o mouse ou selecionar o botão (F)ugir com o teclado.',
     settingsMoonRetractLabel: 'Ativar botão da lua cheia 🌕️',
     settingsMoonRetractDesc:
       'Exibe o botão clássico (R)ecolher no canto superior direito, ao lado do ícone de som.',
@@ -323,7 +323,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     navPerimeterRetract: 'Retract at screen edges',
     settingsFleeRetractLabel: 'Retract on (F)lee button',
     settingsFleeRetractDesc:
-      'Momentarily hides room cards when hovering or selecting (F)lee with the keyboard (only while fleeing is available).',
+      'Momentarily hides room cards when hovering or selecting the (F)lee button with the keyboard.',
     settingsMoonRetractLabel: 'Enable full-moon button 🌕️',
     settingsMoonRetractDesc:
       'Shows the classic (R)etract button in the top-right corner beside the sound icon.',

@@ -40,6 +40,7 @@ interface TopBarProps {
   onOpenSettings: () => void;
   onPrimaryAction: () => void;
   onGoTitle: () => void;
+  onDebugVictory?: () => void;
   isRetracted?: boolean;
   isRetractDisabled?: boolean;
   onToggleRetract?: (fromPointerClick: boolean) => void;
@@ -71,6 +72,7 @@ export function TopBar({
   onOpenSettings,
   onPrimaryAction,
   onGoTitle,
+  // onDebugVictory,
   isRetracted = false,
   isRetractDisabled = false,
   onToggleRetract,
@@ -185,6 +187,20 @@ export function TopBar({
               </span>
             </button>
           )}
+
+          {/* {onDebugVictory && (
+            <button
+              type="button"
+              onClick={onDebugVictory}
+              title="Debug: Vitória (score 1)"
+              aria-label="Debug: Vitória (score 1)"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#eae2d0]/18 bg-[#121519]/85 text-[#e5dcc8]/85 shadow-md backdrop-blur-xs transition-colors hover:border-[#c89b3c]/70 hover:text-[#e0bd72] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c89b3c] shrink-0 cursor-pointer"
+            >
+              <span aria-hidden="true" className="text-[15px] leading-none">
+                🏆️
+              </span>
+            </button>
+          )} */}
 
           <button
             type="button"

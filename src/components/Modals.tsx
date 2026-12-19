@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ExternalLink,
   FileText,
@@ -24,6 +24,122 @@ import { MarkdownRenderer } from './MarkdownRenderer';
 const ORIGINAL_RULES_MD_PATH = '/assets/aistudio/Scoundrel_869189aa.md';
 const ORIGINAL_RULES_PDF_URL = 'http://stfj.net/art/2011/Scoundrel.pdf';
 const PROJECT_GITHUB_URL = 'https://github.com/dimasgomez/scoundrel';
+
+const VICTORY_SLIDESHOW_IMAGES = [
+  '/assets/aistudio/img_20261212_202237_2_830c306f.png',
+  '/assets/aistudio/img_20261212_203717_3_472890a3.png',
+  '/assets/aistudio/img_20261212_202731_3_af3165ce.png',
+  '/assets/aistudio/img_20261212_203226_2_d0a793c0.png',
+] as const;
+
+const VICTORY_INTROS: Array<{ pt: string; en: string }> = [
+  {
+    pt: 'Você sai vitorioso da Masmorra! Seus feitos se espalham pelo reino!',
+    en: 'You emerge victorious from the Dungeon! Your deeds spread across the realm!',
+  },
+  {
+    pt: 'Você vence todos os monstros da masmorra. As tavernas já cantam seus feitos por todo o reino!',
+    en: 'You defeat every monster in the dungeon. Taverns already sing your deeds across the realm!',
+  },
+  {
+    pt: 'Você sai da masmorra com vida. Seus feitos se espalham por todo o reino!',
+    en: 'You walk out of the dungeon alive. Your deeds spread across the realm!',
+  },
+  {
+    pt: 'Você sai vitorioso da Masmorra! Sua fama corre pelas estradas do reino!',
+    en: 'You emerge victorious from the Dungeon! Your fame races down every road in the realm!',
+  },
+  {
+    pt: 'Você sobrevive à Masmorra! Seus feitos ecoam pelos quatro cantos do reino!',
+    en: 'You survived the Dungeon! Your deeds echo across all four corners of the realm!',
+  },
+];
+
+const VICTORY_IRONIC_QUOTES: Array<{ pt: string; en: string }> = [
+  {
+    pt: 'Você não achou nenhum tesouro, mas agora o **jovem monge** carrega a sua mochila.',
+    en: 'You found no treasure, yet now the **young monk** carries your backpack.',
+  },
+  {
+    pt: 'Você continua pobre, mas agora o **capitão da guarda** sempre te tira da cadeia!',
+    en: 'You are still broke, yet now the **captain of the guard** always bails you out of jail!',
+  },
+  {
+    pt: 'A **suma sacerdotisa** sempre coloca o seu nome na oração.',
+    en: 'The **high priestess** always puts your name in her prayers.',
+  },
+  {
+    pt: 'A **maga da fênix** te manda flores de fogo todos os anos.',
+    en: 'The **phoenix mage** sends you flowers of fire every single year.',
+  },
+];
+
+function renderHighlightedQuote(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-[#f3d487]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
+function VictorySlideshowBackdrop({
+  startIndex,
+  isRetracted,
+}: {
+  startIndex: number;
+  isRetracted: boolean;
+}) {
+  const [activeIndex, setActiveIndex] = useState(
+    startIndex % VICTORY_SLIDESHOW_IMAGES.length
+  );
+
+  useEffect(() => {
+    setActiveIndex(startIndex % VICTORY_SLIDESHOW_IMAGES.length);
+  }, [startIndex]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % VICTORY_SLIDESHOW_IMAGES.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#090b0f]"
+    >
+      {VICTORY_SLIDESHOW_IMAGES.map((src, idx) => {
+        const active = idx === activeIndex;
+        return (
+          <img
+            key={src}
+            src={src}
+            alt=""
+            className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-[1600ms] ease-in-out ${
+              active
+                ? isRetracted
+                  ? 'scale-[1.03] opacity-100'
+                  : 'scale-[1.02] opacity-85'
+                : 'scale-100 opacity-0'
+            }`}
+          />
+        );
+      })}
+      <div
+        className={`absolute inset-0 bg-gradient-to-b from-[#07080b]/45 via-[#07080b]/20 to-[#07080b]/60 transition-opacity duration-500 ${
+          isRetracted ? 'opacity-20' : 'opacity-100'
+        }`}
+      />
+    </div>
+  );
+}
 
 interface RulesModalProps {
   open: boolean;
@@ -648,6 +764,7 @@ interface EndGameOverlayProps {
   t: Translations;
   bestScore: number | null;
   isRetracted?: boolean;
+  victoryNonce?: number;
   onPlayAgain: () => void;
 }
 
@@ -658,10 +775,48 @@ export function EndGameOverlay({
   t,
   bestScore,
   isRetracted = false,
+  victoryNonce = 0,
   onPlayAgain,
 }: EndGameOverlayProps) {
   const isEndPhase = state.phase === 'VICTORY' || state.phase === 'DEFEAT';
   const isVictory = state.phase === 'VICTORY';
+  const victoryCardHitBoxRef = useRef<HTMLDivElement | null>(null);
+  const [victoryCardHidden, setVictoryCardHidden] = useState(false);
+
+  // Victory opens with the card visible; moving the mouse outside the card box hides it
+  // completely to showcase the widescreen slideshow, and moving back inside reveals it again.
+  useEffect(() => {
+    if (!isVictory) {
+      setVictoryCardHidden(false);
+      return;
+    }
+
+    setVictoryCardHidden(false);
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+      const box = victoryCardHitBoxRef.current;
+      if (!box) return;
+      const rect = box.getBoundingClientRect();
+      const inside =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom;
+      setVictoryCardHidden(!inside);
+    };
+
+    const handleMouseLeave = () => {
+      setVictoryCardHidden(true);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', handleMouseLeave);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.documentElement.removeEventListener('mouseleave', handleMouseLeave);
+    };
+  }, [isVictory, victoryNonce]);
 
   const defeatBosses = useMemo(
     () => (state.phase === 'DEFEAT' ? selectDefeatBosses(state) : []),
@@ -703,6 +858,23 @@ export function EndGameOverlay({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.phase, primaryBoss?.id, state.turnNumber, state.monstersSlainCount]);
 
+  const victoryPresentation = useMemo(() => {
+    if (state.phase !== 'VICTORY') {
+      return {
+        intro: VICTORY_INTROS[0],
+        quote: VICTORY_IRONIC_QUOTES[0],
+        slideStart: 0,
+      };
+    }
+    return {
+      intro: VICTORY_INTROS[Math.floor(Math.random() * VICTORY_INTROS.length)],
+      quote: VICTORY_IRONIC_QUOTES[Math.floor(Math.random() * VICTORY_IRONIC_QUOTES.length)],
+      slideStart: Math.floor(Math.random() * VICTORY_SLIDESHOW_IMAGES.length),
+    };
+    // Re-roll only when a new victory (or debug victory trigger) occurs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.phase, state.turnNumber, state.monstersSlainCount, victoryNonce]);
+
   const defeatTaunt = defeatPresentation.taunt;
   const soloBossSide = defeatPresentation.soloSide;
 
@@ -736,6 +908,8 @@ export function EndGameOverlay({
     !isVictory && !isSplitTwoBackdrop && defeatBosses.length === 1 && primaryBoss !== null;
   const isSvgMode = artMode === 'svg';
 
+  const isVictoryCardHidden = isVictory && (isRetracted || victoryCardHidden);
+
   const statsCard = (
     <div
       className={`relative z-20 max-h-[90vh] w-full overflow-y-auto rounded-[6px] border p-5 shadow-[0_24px_70px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-500 sm:p-6 ${
@@ -743,9 +917,11 @@ export function EndGameOverlay({
           ? 'max-w-lg border-[#c89b3c]/45 bg-[#111419]/78'
           : 'max-w-lg border-[#c89b3c]/42 bg-[#0d0f13]/68'
       } ${
-        isRetracted
-          ? 'pointer-events-none scale-[0.97] opacity-[0.06]'
-          : 'opacity-100'
+        isVictoryCardHidden
+          ? 'pointer-events-none opacity-0'
+          : isRetracted
+            ? 'pointer-events-none scale-[0.97] opacity-[0.06]'
+            : 'opacity-100'
       }`}
     >
       <div className="flex flex-col items-center text-center">
@@ -762,9 +938,18 @@ export function EndGameOverlay({
         <h2 className="font-display mt-3 text-2xl font-bold text-[#f6efe0] drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">
           {isVictory ? t.victoryTitle : t.defeatTitle}
         </h2>
-        <p className="mt-1 text-xs leading-relaxed text-[#cfc6b4] sm:text-sm">
-          {isVictory ? t.victorySubtitle : t.defeatSubtitle}
+        <p className="mt-1 text-xs leading-relaxed text-[#dfd6c3] sm:text-sm">
+          {isVictory ? victoryPresentation.intro[lang] : t.defeatSubtitle}
         </p>
+
+        {/* Randomized ironic epilogue on Victory (no quotation marks) */}
+        {isVictory && (
+          <div className="mt-4 w-full rounded-[5px] border border-[#c89b3c]/45 bg-[#15130f]/74 px-4 py-3 text-left shadow-inner">
+            <p className="text-sm leading-relaxed text-[#f8efe0] sm:text-[15px]">
+              {renderHighlightedQuote(victoryPresentation.quote[lang])}
+            </p>
+          </div>
+        )}
 
         {/* Street Fighter / Samurai Shodown style dark-dungeon boss taunt */}
         {!isVictory && defeatTaunt && primaryBoss && (
@@ -927,13 +1112,22 @@ export function EndGameOverlay({
       aria-modal="true"
       aria-label={isVictory ? t.victoryTitle : t.defeatTitle}
       className={`fixed inset-0 z-40 flex items-center justify-center overflow-y-auto p-4 transition-all duration-500 ${
-        isRetracted
-          ? 'bg-[#07080b]/15 backdrop-blur-none'
-          : isVictory
-            ? 'bg-black/68 backdrop-blur-xs'
-            : 'bg-[#07080b]/70 backdrop-blur-[2px]'
+        isVictoryCardHidden
+          ? 'bg-transparent backdrop-blur-none'
+          : isRetracted
+            ? 'bg-[#07080b]/15 backdrop-blur-none'
+            : isVictory
+              ? 'bg-[#07080b]/35 backdrop-blur-[1px]'
+              : 'bg-[#07080b]/70 backdrop-blur-[2px]'
       }`}
     >
+      {/* Widescreen Victory Slideshow Backdrop */}
+      {isVictory && (
+        <VictorySlideshowBackdrop
+          startIndex={victoryPresentation.slideStart}
+          isRetracted={isVictoryCardHidden}
+        />
+      )}
       {/* 2-Card Split-Screen Backdrop (Defeating Boss + Highest Rescued Prisoner, OR 2 Bosses) */}
       {isSplitTwoBackdrop && (
         <div
@@ -1095,7 +1289,11 @@ export function EndGameOverlay({
           {statsCard}
         </div>
       ) : (
-        <div className="relative z-10 my-auto flex w-full justify-center">{statsCard}</div>
+        <div className="relative z-10 my-auto flex w-full justify-center">
+          <div ref={victoryCardHitBoxRef} className="w-full max-w-lg">
+            {statsCard}
+          </div>
+        </div>
       )}
     </div>
   );

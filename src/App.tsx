@@ -173,10 +173,12 @@ export default function App() {
   const [bestiaryOpen, setBestiaryOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [victoryNonce, setVictoryNonce] = useState(0);
 
   const fleeTimerRef = useRef<number | null>(null);
   const fleeNarrationTimerRef = useRef<number | null>(null);
   const retractTimerRef = useRef<number | null>(null);
+  const isDebugVictoryRef = useRef(false);
   const roomArenaRef = useRef<HTMLDivElement | null>(null);
   const hudRowRef = useRef<HTMLDivElement | null>(null);
   const hudDockRef = useRef<HTMLDivElement | null>(null);
@@ -416,7 +418,7 @@ export default function App() {
       soundEngine.setMusicMode('silent');
     } else if (gameState.phase === 'TITLE') {
       soundEngine.setMusicMode('title');
-    } else if (gameState.phase === 'PLAYING') {
+    } else if (gameState.phase === 'PLAYING' || gameState.phase === 'VICTORY') {
       soundEngine.setMusicMode('dungeon');
     } else {
       soundEngine.setMusicMode('silent');
@@ -431,9 +433,13 @@ export default function App() {
     }
   }, [lang]);
 
-  // Persist best official score when a run concludes
+  // Persist best official score when a real run concludes (skip fake debug victory)
   useEffect(() => {
-    if ((gameState.phase === 'VICTORY' || gameState.phase === 'DEFEAT') && gameState.score) {
+    if (
+      (gameState.phase === 'VICTORY' || gameState.phase === 'DEFEAT') &&
+      gameState.score &&
+      !isDebugVictoryRef.current
+    ) {
       const total = gameState.score.total;
       if (bestScore === null || total > bestScore) {
         setBestScore(total);
@@ -447,12 +453,6 @@ export default function App() {
   }, [gameState.phase, gameState.score, bestScore]);
 
   const fleeAllowed = canFleeRoom(gameState) && !isFleeing;
-
-  useEffect(() => {
-    if (!fleeAllowed) {
-      setIsFleeRetractHovered(false);
-    }
-  }, [fleeAllowed]);
 
   const retractEligible =
     !isFleeing &&
@@ -470,7 +470,6 @@ export default function App() {
   const isFleeButtonActive =
     retractEligible &&
     gameState.phase === 'PLAYING' &&
-    fleeAllowed &&
     (isFleeRetractHovered || keyboardActionFocus === 'flee');
 
   const isFleeButtonRetracted = fleeButtonRetractEnabled && isFleeButtonActive;
@@ -580,6 +579,7 @@ export default function App() {
   }, [gameState, activePreviewCardId, combatMode]);
 
   const handleStartNewRun = useCallback(() => {
+    isDebugVictoryRef.current = false;
     cancelPendingFlee();
     cancelRetract();
     soundEngine.clearScheduled();
@@ -596,6 +596,35 @@ export default function App() {
     soundEngine.playRoomTraversal(0);
     soundEngine.play('deal', 140);
     soundEngine.playRoomEntrance(freshState.room, 340);
+  }, [cancelPendingFlee, cancelRetract]);
+
+  const handleDebugVictory = useCallback(() => {
+    isDebugVictoryRef.current = true;
+    cancelPendingFlee();
+    cancelRetract();
+    soundEngine.clearScheduled();
+    setHoveredCardId(null);
+    setKeyboardSelectedCardId(null);
+    setKeyboardActionFocus(null);
+    setTouchSelectedCardId(null);
+    setBattleNarration(null);
+    setVictoryNonce((n) => n + 1);
+    setGameState((prev) => ({
+      ...prev,
+      phase: 'VICTORY',
+      dungeon: [],
+      room: [],
+      roomSlots: [null, null, null, null],
+      hp: 1,
+      score: {
+        total: 1,
+        isVictory: true,
+        remainingHp: 1,
+        potionBonus: 0,
+        remainingMonsters: [],
+        remainingMonsterSum: 0,
+      },
+    }));
   }, [cancelPendingFlee, cancelRetract]);
 
   const handlePlayCard = useCallback(
@@ -844,9 +873,7 @@ export default function App() {
 
       if (event.code === 'Numpad0') {
         event.preventDefault();
-        if (gameState.equippedWeapon) {
-          setCombatMode((prev) => (prev === 'weapon' ? 'barehanded' : 'weapon'));
-        }
+        setCombatMode((prev) => (prev === 'weapon' ? 'barehanded' : 'weapon'));
         return;
       }
 
@@ -958,9 +985,7 @@ export default function App() {
         }
         if (keyboardActionFocus === 'barehanded') {
           event.preventDefault();
-          if (gameState.equippedWeapon) {
-            setCombatMode((prev) => (prev === 'weapon' ? 'barehanded' : 'weapon'));
-          }
+          setCombatMode((prev) => (prev === 'weapon' ? 'barehanded' : 'weapon'));
           return;
         }
 
@@ -989,7 +1014,7 @@ export default function App() {
         toggleRetract(false);
         return;
       }
-      if ((key === 'b' || key === 'd' || key === '0') && gameState.equippedWeapon) {
+      if (key === 'b' || key === 'd' || key === '0') {
         event.preventDefault();
         setCombatMode((prev) => (prev === 'weapon' ? 'barehanded' : 'weapon'));
         return;
@@ -1055,8 +1080,7 @@ export default function App() {
     !activePreview.canUseWeapon;
 
   const isBarehandedHighlighted =
-    (Boolean(gameState.equippedWeapon) && combatMode === 'barehanded') ||
-    isThreateningUnarmedMonster;
+    combatMode === 'barehanded' || isThreateningUnarmedMonster;
 
   return (
     <CardThemeContext.Provider value={cardTheme}>
@@ -1096,7 +1120,9 @@ export default function App() {
         onOpenAbout={() => setAboutOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
         onPrimaryAction={handleStartNewRun}
+        onDebugVictory={handleDebugVictory}
         onGoTitle={() => {
+          isDebugVictoryRef.current = false;
           cancelPendingFlee();
           cancelRetract();
           soundEngine.clearScheduled();
@@ -1366,16 +1392,28 @@ export default function App() {
               <div ref={actionsZoneRef} className="flex shrink-0 flex-col justify-between gap-1.5">
                 <button
                   type="button"
-                  disabled={!fleeAllowed}
-                  onClick={handleFlee}
+                  aria-disabled={!fleeAllowed}
+                  onClick={() => {
+                    if (fleeAllowed) {
+                      handleFlee();
+                    }
+                  }}
                   onMouseEnter={() => {
                     setKeyboardActionFocus(null);
-                    if (fleeAllowed) {
+                    if (!isFleeing) {
                       setIsFleeRetractHovered(true);
                     }
                   }}
                   onMouseLeave={() => setIsFleeRetractHovered(false)}
-                  title={t.fleeActionAlt}
+                  title={
+                    fleeAllowed
+                      ? t.fleeActionAlt
+                      : gameState.dungeon.length === 0
+                        ? t.fleeBlockedEmpty
+                        : gameState.cardsResolvedThisTurn > 0
+                          ? t.fleeBlockedMidTurn
+                          : t.fleeBlockedConsecutive
+                  }
                   aria-label={t.fleeActionAlt}
                   aria-keyshortcuts="f NumpadEnter"
                   className={`flex h-[38px] w-[38px] items-center justify-center rounded-[5px] border transition-all sm:h-[46px] sm:w-[48px] 2xl:h-[52px] 2xl:w-[54px] ${
@@ -1383,7 +1421,7 @@ export default function App() {
                       ? 'border-[#c89b3c]/70 bg-[#262118] opacity-90 cursor-wait'
                       : fleeAllowed
                         ? 'border-[#eae2d0]/28 bg-[#1d2127] hover:border-[#c89b3c] hover:bg-[#252a32] cursor-pointer'
-                        : 'border-[#eae2d0]/10 bg-[#121417]/70 opacity-35 cursor-not-allowed'
+                        : 'border-[#eae2d0]/12 bg-[#121417]/75 opacity-55 hover:border-[#c89b3c]/45 hover:opacity-85 cursor-not-allowed'
                   } ${
                     keyboardActionFocus === 'flee'
                       ? 'ring-2 ring-[#e0bd72] border-[#e0bd72] opacity-100'
@@ -1391,13 +1429,13 @@ export default function App() {
                   }`}
                 >
                   <span aria-hidden="true" className="text-base leading-none sm:text-xl 2xl:text-2xl">
-                    🏃🏼‍♂️
+                    {fleeAllowed || isFleeing ? '🏃🏼‍♂️' : '🚶🏼‍♂️'}
                   </span>
                 </button>
 
                 <button
                   type="button"
-                  disabled={!gameState.equippedWeapon || isFleeing}
+                  disabled={isFleeing}
                   aria-pressed={isBarehandedHighlighted}
                   onClick={() =>
                     setCombatMode((prev) => (prev === 'weapon' ? 'barehanded' : 'weapon'))
@@ -1409,13 +1447,13 @@ export default function App() {
                   className={`flex h-[38px] w-[38px] items-center justify-center rounded-[5px] border transition-all sm:h-[46px] sm:w-[48px] 2xl:h-[52px] 2xl:w-[54px] ${
                     isBarehandedHighlighted
                       ? `border-[#dc2626]/85 bg-[#7f1d1d]/90 opacity-100 shadow-inner ring-1 ring-[#ef4444]/50 ${
-                          !gameState.equippedWeapon || isFleeing
+                          isFleeing
                             ? 'cursor-not-allowed'
                             : 'hover:bg-[#991b1b] cursor-pointer'
                         }`
-                      : !gameState.equippedWeapon || isFleeing
-                        ? 'border-[#eae2d0]/12 bg-[#14171b] opacity-40 cursor-not-allowed'
-                        : 'border-[#c89b3c]/45 bg-[#1e2228] opacity-80 hover:border-[#dc2626]/75 hover:bg-[#2a1c1e] hover:opacity-100 cursor-pointer'
+                      : isFleeing
+                        ? 'border-white/20 bg-[#14171b] opacity-40 cursor-not-allowed'
+                        : 'border-white/35 bg-[#1d2127] opacity-90 hover:border-[#dc2626]/75 hover:bg-[#2a1c1e] hover:opacity-100 cursor-pointer'
                   } ${
                     keyboardActionFocus === 'barehanded'
                       ? 'ring-2 ring-[#e0bd72] border-[#e0bd72] opacity-100'
@@ -1471,6 +1509,7 @@ export default function App() {
           t={t}
           bestScore={bestScore}
           isRetracted={isRetracted}
+          victoryNonce={victoryNonce}
           onPlayAgain={handleStartNewRun}
         />
       </div>

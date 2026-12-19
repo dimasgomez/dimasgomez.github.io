@@ -218,7 +218,7 @@ export function TitleScreen({
       <p className="mt-6 border-t border-[#eae2d0]/8 pt-4 text-center text-xs text-[#8f8574]">
         Dimas Gomez, 2026 (GPL) ::{' '}
         <a
-          href="https://github.com/dimasgomez/scoundrel"
+          href="https://dimasgomez.github.io/"
           target="_blank"
           rel="noopener noreferrer"
           className="text-[#c89b3c] underline decoration-[#c89b3c]/40 underline-offset-2 transition-colors hover:text-[#e0bd72]"
