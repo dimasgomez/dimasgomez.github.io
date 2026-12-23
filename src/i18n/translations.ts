@@ -6,6 +6,8 @@ export interface Translations {
   tagline: string;
   navRules: string;
   navBestiary: string;
+  navArsenal: string;
+  navArsenalLockedHint: string;
   navAbout: string;
   navSettings: string;
   navSoundOn: string;
@@ -102,6 +104,30 @@ export interface Translations {
   bestiaryIntro: string;
   audioEntrance: string;
   audioBattle: string;
+  arsenalModalTitle: string;
+  arsenalIntro: string;
+  arsenalTabAll: string;
+  arsenalTabPotions: string;
+  arsenalTabWeapons: string;
+  arsenalPotionsCorridorTitle: string;
+  arsenalPotionsCorridorDesc: string;
+  arsenalPotionsCaptivesTitle: string;
+  arsenalPotionsCaptivesDesc: string;
+  arsenalWeaponsEarlyTitle: string;
+  arsenalWeaponsEarlyDesc: string;
+  arsenalWeaponsDeepTitle: string;
+  arsenalWeaponsDeepDesc: string;
+  arsenalPowerLabel: string;
+  arsenalUnscathedPrefix: string;
+  arsenalUnscathedSuffix: string;
+  arsenalAudioDrink: string;
+  arsenalAudioRescue: string;
+  arsenalAudioHover: string;
+  arsenalAudioWasted: string;
+  arsenalAudioEquip: string;
+  arsenalAudioWeaponHover: string;
+  arsenalUnlockedNotice: string;
+  arsenalOpenUnlockedAction: string;
   aboutModalTitle: string;
   aboutIntro: string;
   aboutBasedUpon: string;
@@ -142,6 +168,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Fortemente inspirado em Scoundrel (Gage & Bieg, 2011), Penumbra é um _dungeon crawler_ de arrepiar!',
     navRules: 'Regras',
     navBestiary: 'Bestiário',
+    navArsenal: 'Poções & Armas',
+    navArsenalLockedHint: 'Finalize uma partida para liberar',
     navAbout: 'Sobre',
     navSettings: 'Configurações',
     navSoundOn: 'Som ligado',
@@ -243,6 +271,35 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'As 26 cartas pretas representam quatro estratos de profundidade. Em geral, Paus (♣) indica força bruta; Espadas (♠) representam magia, sombra e sangue.',
     audioEntrance: 'Intro',
     audioBattle: 'Estertor',
+    arsenalModalTitle: 'Poções & Armas da Masmorra',
+    arsenalIntro:
+      'As 18 cartas vermelhas sustentam sua descida: Copas (♥) restauram a vida e revelam prisioneiros nas profundezas; Ouros (♦) forjam o aço contra os horrores — sob a regra de degradação estrita.',
+    arsenalTabAll: 'Tudo (18)',
+    arsenalTabPotions: 'Poções ♥ (9)',
+    arsenalTabWeapons: 'Armas ♦ (9)',
+    arsenalPotionsCorridorTitle: 'Poções — Alquimia dos Corredores',
+    arsenalPotionsCorridorDesc:
+      'Frascos e tônicos encontrados nas salas superiores. Apenas a primeira poção bebida em cada turno restaura vida (até o teto de 20 HP); qualquer segunda dose no mesmo turno é descartada sem efeito.',
+    arsenalPotionsCaptivesTitle: 'Poções — Prisioneiros & Elixires das Profundezas',
+    arsenalPotionsCaptivesDesc:
+      'De 6♥ a 10♥, cada carta representa um prisioneiro resgatado que recompensa o aventureiro com um elixir raro — e deixa uma despedida irônica caso você tombe na masmorra.',
+    arsenalWeaponsEarlyTitle: 'Armas — Ferro dos Umbrais & Catacumbas',
+    arsenalWeaponsEarlyDesc:
+      'Armas leves e de ferro forjado para os primeiros andares. Equipar uma nova arma descarta a anterior e sua pilha de abatidos; após cada abate, só ataca monstros de valor estritamente menor (<).',
+    arsenalWeaponsDeepTitle: 'Armas — Aço Nobre & Relíquias do Abismo',
+    arsenalWeaponsDeepDesc:
+      'Forjadas para o Abismo Subterrâneo e a Corte de Sangue. A Lâmina Rúnica (10♦) marca o teto do aço mortal — acima dela (J–A), toda vitória exige sangrar.',
+    arsenalPowerLabel: 'Poder',
+    arsenalUnscathedPrefix: 'Abate até',
+    arsenalUnscathedSuffix: 'sem dano',
+    arsenalAudioDrink: 'Beber',
+    arsenalAudioRescue: 'Resgatar',
+    arsenalAudioHover: 'Hover',
+    arsenalAudioWasted: '2ª Poção (Desperdiçada)',
+    arsenalAudioEquip: 'Equipar',
+    arsenalAudioWeaponHover: 'Brilho metálico (Hover)',
+    arsenalUnlockedNotice: 'Novo item liberado no menu:',
+    arsenalOpenUnlockedAction: 'Abrir Poções & Armas',
     aboutModalTitle: 'Sobre',
     aboutIntro:
       'Penumbra é minha incursão no Scoundrel, um labirinto a mais nesse mundo!',
@@ -306,6 +363,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Heavily inspired by Scoundrel (Gage & Bieg, 2011), Penumbra is a spine-chilling _dungeon crawler_!',
     navRules: 'Rules',
     navBestiary: 'Bestiary',
+    navArsenal: 'Potions & Weapons',
+    navArsenalLockedHint: 'Finish a run to unlock',
     navAbout: 'About',
     navSettings: 'Settings',
     navSoundOn: 'Sound on',
@@ -407,6 +466,35 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'The 26 black cards span four depth strata. Clubs (♣) embody brute flesh and horde; Spades (♠) embody shadow, blood, and arcane dread.',
     audioEntrance: 'Entrance',
     audioBattle: 'Battle',
+    arsenalModalTitle: 'Dungeon Potions & Weapons',
+    arsenalIntro:
+      'The 18 red cards sustain your descent: Hearts (♥) restore health and reveal captives in the depths; Diamonds (♦) forge steel against the horrors — bound by strict weapon degradation.',
+    arsenalTabAll: 'All (18)',
+    arsenalTabPotions: 'Potions ♥ (9)',
+    arsenalTabWeapons: 'Weapons ♦ (9)',
+    arsenalPotionsCorridorTitle: 'Potions — Corridor Alchemy',
+    arsenalPotionsCorridorDesc:
+      'Vials and tonics found in the upper chambers. Only the first potion drunk each turn restores HP (capped at 20); any second potion taken in the same turn is discarded with +0 HP.',
+    arsenalPotionsCaptivesTitle: 'Potions — Deep Captives & Rare Elixirs',
+    arsenalPotionsCaptivesDesc:
+      'From 6♥ to 10♥, each card represents a rescued captive rewarding the delver with a potent elixir — and leaving an ironic parting line should you fall in the dungeon.',
+    arsenalWeaponsEarlyTitle: 'Weapons — Threshold & Catacomb Iron',
+    arsenalWeaponsEarlyDesc:
+      'Light blades and forged iron for the upper floors. Equipping a new weapon discards your previous blade and slain stack; after each kill, it can only strike monsters of strictly lower value (<).',
+    arsenalWeaponsDeepTitle: 'Weapons — Noble Steel & Abyssal Relics',
+    arsenalWeaponsDeepDesc:
+      'Forged for the Subterranean Abyss and the Blood Court. The Runeblade (10♦) marks the ceiling of mortal steel — beyond it (J–A), every victory demands blood.',
+    arsenalPowerLabel: 'Power',
+    arsenalUnscathedPrefix: 'Slays up to',
+    arsenalUnscathedSuffix: 'unscathed',
+    arsenalAudioDrink: 'Drink',
+    arsenalAudioRescue: 'Rescue',
+    arsenalAudioHover: 'Hover',
+    arsenalAudioWasted: '2nd Potion (Wasted)',
+    arsenalAudioEquip: 'Equip',
+    arsenalAudioWeaponHover: 'Metallic glint (Hover)',
+    arsenalUnlockedNotice: 'Unlocked in menu:',
+    arsenalOpenUnlockedAction: 'Open Potions & Weapons',
     aboutModalTitle: 'About',
     aboutIntro:
       'Penumbra is my take on Scoundrel — one more labyrinth in this world!',

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
+  FlaskConical,
   Globe,
   Home,
   Image as ImageIcon,
   Info,
+  Lock,
   Menu,
   Music,
   RotateCcw,
@@ -36,6 +38,8 @@ interface TopBarProps {
   onChangeCardTheme: (theme: CardTheme) => void;
   onOpenRules: () => void;
   onOpenBestiary: () => void;
+  arsenalUnlocked: boolean;
+  onOpenArsenal: () => void;
   onOpenAbout: () => void;
   onOpenSettings: () => void;
   onPrimaryAction: () => void;
@@ -68,6 +72,8 @@ export function TopBar({
   onChangeCardTheme,
   onOpenRules,
   onOpenBestiary,
+  arsenalUnlocked,
+  onOpenArsenal,
   onOpenAbout,
   onOpenSettings,
   onPrimaryAction,
@@ -289,6 +295,38 @@ export function TopBar({
               >
                 <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#c89b3c]" />
                 <span>{t.navBestiary}</span>
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
+                disabled={!arsenalUnlocked}
+                aria-disabled={!arsenalUnlocked}
+                onClick={() => {
+                  if (arsenalUnlocked) {
+                    runAndClose(onOpenArsenal);
+                  }
+                }}
+                title={arsenalUnlocked ? t.navArsenal : t.navArsenalLockedHint}
+                aria-label={
+                  arsenalUnlocked
+                    ? t.navArsenal
+                    : `${t.navArsenal} — ${t.navArsenalLockedHint}`
+                }
+                className={`flex w-full items-center justify-between gap-2.5 rounded-[4px] px-3 py-2 text-left text-xs whitespace-nowrap transition-colors ${
+                  arsenalUnlocked
+                    ? 'text-[#d6cdb9] hover:bg-[#20242b] hover:text-[#f6efe0] cursor-pointer'
+                    : 'text-[#847b6c] opacity-65 cursor-not-allowed'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  {arsenalUnlocked ? (
+                    <FlaskConical className="h-3.5 w-3.5 shrink-0 text-[#c89b3c]" />
+                  ) : (
+                    <Lock className="h-3.5 w-3.5 shrink-0 text-[#7c7365]" />
+                  )}
+                  <span>{t.navArsenal}</span>
+                </span>
               </button>
 
               <button

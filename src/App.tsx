@@ -13,6 +13,7 @@ import {
   AboutModal,
   BestiaryModal,
   EndGameOverlay,
+  PotionsWeaponsModal,
   RulesModal,
   SettingsModal,
 } from './components/Modals';
@@ -52,6 +53,7 @@ const STORAGE_FOOTER_CARDS = 'penumbra_footer_cards_v1';
 const STORAGE_PERIMETER_RETRACT = 'penumbra_perimeter_retract_v1';
 const STORAGE_MOON_RETRACT_BTN = 'penumbra_moon_retract_btn_v1';
 const STORAGE_FLEE_BUTTON_RETRACT = 'penumbra_flee_button_retract_v1';
+const STORAGE_FINISHED_RUN = 'penumbra_finished_run_v1';
 const STORAGE_BEST = 'scoundrel_best_score_v1';
 
 const FLEE_TRANSITION_MS = 3000;
@@ -152,6 +154,10 @@ export default function App() {
     readStoredBool(STORAGE_FLEE_BUTTON_RETRACT, true)
   );
   const [bestScore, setBestScore] = useState<number | null>(readStoredBestScore);
+  const [hasFinishedRun, setHasFinishedRun] = useState<boolean>(
+    () => readStoredBool(STORAGE_FINISHED_RUN, false) || readStoredBestScore() !== null
+  );
+  const [justUnlockedArsenal, setJustUnlockedArsenal] = useState(false);
 
   const [gameState, setGameState] = useState<GameState>(() => createTitleGameState());
   const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
@@ -171,6 +177,7 @@ export default function App() {
 
   const [rulesOpen, setRulesOpen] = useState(false);
   const [bestiaryOpen, setBestiaryOpen] = useState(false);
+  const [arsenalOpen, setArsenalOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [victoryNonce, setVictoryNonce] = useState(0);
@@ -452,6 +459,21 @@ export default function App() {
     }
   }, [gameState.phase, gameState.score, bestScore]);
 
+  // Unlock Potions & Weapons menu item whenever a run finishes (Victory or Defeat)
+  useEffect(() => {
+    if (gameState.phase === 'VICTORY' || gameState.phase === 'DEFEAT') {
+      if (!hasFinishedRun) {
+        setHasFinishedRun(true);
+        setJustUnlockedArsenal(true);
+      }
+      try {
+        localStorage.setItem(STORAGE_FINISHED_RUN, 'true');
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, [gameState.phase, hasFinishedRun]);
+
   const fleeAllowed = canFleeRoom(gameState) && !isFleeing;
 
   const retractEligible =
@@ -459,6 +481,7 @@ export default function App() {
     gameState.phase !== 'TITLE' &&
     !rulesOpen &&
     !bestiaryOpen &&
+    !arsenalOpen &&
     !aboutOpen &&
     !settingsOpen;
 
@@ -491,6 +514,7 @@ export default function App() {
       gameState.phase === 'TITLE' ||
       rulesOpen ||
       bestiaryOpen ||
+      arsenalOpen ||
       aboutOpen ||
       settingsOpen
     ) {
@@ -560,6 +584,7 @@ export default function App() {
     gameState.phase,
     rulesOpen,
     bestiaryOpen,
+    arsenalOpen,
     aboutOpen,
     settingsOpen,
   ]);
@@ -580,6 +605,7 @@ export default function App() {
 
   const handleStartNewRun = useCallback(() => {
     isDebugVictoryRef.current = false;
+    setJustUnlockedArsenal(false);
     cancelPendingFlee();
     cancelRetract();
     soundEngine.clearScheduled();
@@ -799,6 +825,7 @@ export default function App() {
       if (event.key === 'Escape') {
         setRulesOpen(false);
         setBestiaryOpen(false);
+        setArsenalOpen(false);
         setAboutOpen(false);
         setSettingsOpen(false);
         cancelRetract();
@@ -807,7 +834,7 @@ export default function App() {
         setKeyboardActionFocus(null);
         return;
       }
-      if (rulesOpen || bestiaryOpen || aboutOpen || settingsOpen || isFleeing) {
+      if (rulesOpen || bestiaryOpen || arsenalOpen || aboutOpen || settingsOpen || isFleeing) {
         return;
       }
 
@@ -1040,6 +1067,7 @@ export default function App() {
     adminRoute,
     rulesOpen,
     bestiaryOpen,
+    arsenalOpen,
     aboutOpen,
     settingsOpen,
     gameState,
@@ -1117,12 +1145,15 @@ export default function App() {
         onChangeCardTheme={setCardTheme}
         onOpenRules={() => setRulesOpen(true)}
         onOpenBestiary={() => setBestiaryOpen(true)}
+        arsenalUnlocked={hasFinishedRun}
+        onOpenArsenal={() => setArsenalOpen(true)}
         onOpenAbout={() => setAboutOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
         onPrimaryAction={handleStartNewRun}
         onDebugVictory={handleDebugVictory}
         onGoTitle={() => {
           isDebugVictoryRef.current = false;
+          setJustUnlockedArsenal(false);
           cancelPendingFlee();
           cancelRetract();
           soundEngine.clearScheduled();
@@ -1488,6 +1519,13 @@ export default function App() {
         t={t}
         onClose={() => setBestiaryOpen(false)}
       />
+      <PotionsWeaponsModal
+        open={arsenalOpen}
+        lang={lang}
+        artMode={artMode}
+        t={t}
+        onClose={() => setArsenalOpen(false)}
+      />
       <AboutModal open={aboutOpen} t={t} onClose={() => setAboutOpen(false)} />
       <SettingsModal
         open={settingsOpen}
@@ -1510,6 +1548,8 @@ export default function App() {
           bestScore={bestScore}
           isRetracted={isRetracted}
           victoryNonce={victoryNonce}
+          justUnlockedArsenal={justUnlockedArsenal}
+          onOpenArsenal={() => setArsenalOpen(true)}
           onPlayAgain={handleStartNewRun}
         />
       </div>

@@ -148,17 +148,53 @@ export const MONSTER_AUDIO_BY_VALUE: Record<number, MonsterAudioProfile> = {
 
 export const WEAPON_AUDIO_BY_VALUE: Record<
   number,
-  { family: WeaponSoundFamily; wavPath: string }
+  { family: WeaponSoundFamily; wavPath: string; soundLabel: { pt: string; en: string } }
 > = {
-  2: { family: 'dagger', wavPath: '/assets/audio/weapons/dagger.wav' },
-  3: { family: 'short_sword', wavPath: '/assets/audio/weapons/short_sword.wav' },
-  4: { family: 'hand_axe', wavPath: '/assets/audio/weapons/hand_axe.wav' },
-  5: { family: 'battle_axe', wavPath: '/assets/audio/weapons/battle_axe.wav' },
-  6: { family: 'longsword', wavPath: '/assets/audio/weapons/longsword.wav' },
-  7: { family: 'bastard_sword', wavPath: '/assets/audio/weapons/bastard_sword.wav' },
-  8: { family: 'halberd', wavPath: '/assets/audio/weapons/halberd.wav' },
-  9: { family: 'greatsword', wavPath: '/assets/audio/weapons/greatsword.wav' },
-  10: { family: 'runeblade', wavPath: '/assets/audio/weapons/runeblade.wav' },
+  2: {
+    family: 'dagger',
+    wavPath: '/assets/audio/weapons/dagger.wav',
+    soundLabel: { pt: 'Fio rápido e agudo', en: 'Crisp light blade' },
+  },
+  3: {
+    family: 'short_sword',
+    wavPath: '/assets/audio/weapons/short_sword.wav',
+    soundLabel: { pt: 'Saque ágil de aço', en: 'Agile steel draw' },
+  },
+  4: {
+    family: 'hand_axe',
+    wavPath: '/assets/audio/weapons/hand_axe.wav',
+    soundLabel: { pt: 'Ferro curto e cabo', en: 'Iron head & haft' },
+  },
+  5: {
+    family: 'battle_axe',
+    wavPath: '/assets/audio/weapons/battle_axe.wav',
+    soundLabel: { pt: 'Golpe grave de ferro', en: 'Heavy iron cleave' },
+  },
+  6: {
+    family: 'longsword',
+    wavPath: '/assets/audio/weapons/longsword.wav',
+    soundLabel: { pt: 'Ressonância de aço', en: 'Resonant knightly steel' },
+  },
+  7: {
+    family: 'bastard_sword',
+    wavPath: '/assets/audio/weapons/bastard_sword.wav',
+    soundLabel: { pt: 'Lâmina nobre profunda', en: 'Deep broadsword draw' },
+  },
+  8: {
+    family: 'halberd',
+    wavPath: '/assets/audio/weapons/halberd.wav',
+    soundLabel: { pt: 'Haste e lâmina longa', en: 'Polearm haft & sweep' },
+  },
+  9: {
+    family: 'greatsword',
+    wavPath: '/assets/audio/weapons/greatsword.wav',
+    soundLabel: { pt: 'Aço monumental', en: 'Monumental broad-blade' },
+  },
+  10: {
+    family: 'runeblade',
+    wavPath: '/assets/audio/weapons/runeblade.wav',
+    soundLabel: { pt: 'Canto arcano rúnico', en: 'Arcane runic chime' },
+  },
 };
 
 export const POTION_WAV_BY_TIER: Record<PotionSoundTier, string> = {
@@ -167,6 +203,25 @@ export const POTION_WAV_BY_TIER: Record<PotionSoundTier, string> = {
   wasted: '/assets/audio/potions/potion_wasted.wav',
 };
 
+export function getPotionAudioLabel(value: number): { pt: string; en: string } {
+  if (value <= 3) {
+    return { pt: 'Vidrinho e gole suave', en: 'Glass vial & light gulp' };
+  }
+  if (value <= 5) {
+    return { pt: 'Acorde alquímico', en: 'Alchemical chime' };
+  }
+  if (value === 6) {
+    return { pt: 'Brinde do monge', en: 'Monk’s blessing' };
+  }
+  if (value === 9) {
+    return { pt: 'Bênção da sacerdotisa', en: 'Priestess’s blessing' };
+  }
+  if (value === 10) {
+    return { pt: 'Chama da fênix', en: 'Phoenix flame' };
+  }
+  return { pt: 'Elixir de resgate', en: 'Rescue elixir chime' };
+}
+
 export function getMonsterAudioProfile(value: number): MonsterAudioProfile {
   return MONSTER_AUDIO_BY_VALUE[value] ?? MONSTER_AUDIO_BY_VALUE[2];
 }
@@ -174,6 +229,7 @@ export function getMonsterAudioProfile(value: number): MonsterAudioProfile {
 export function getWeaponAudioProfile(value: number): {
   family: WeaponSoundFamily;
   wavPath: string;
+  soundLabel: { pt: string; en: string };
 } {
   return WEAPON_AUDIO_BY_VALUE[value] ?? WEAPON_AUDIO_BY_VALUE[6];
 }

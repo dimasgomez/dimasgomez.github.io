@@ -2,19 +2,35 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ExternalLink,
   FileText,
+  FlaskConical,
   RotateCcw,
   Skull,
   Swords,
   Trophy,
+  Volume1,
   Volume2,
   X,
 } from 'lucide-react';
-import { getMonsterAudioProfile } from '../audio/cardAudioCatalog';
+import {
+  getMonsterAudioProfile,
+  getPotionAudioLabel,
+  getWeaponAudioProfile,
+} from '../audio/cardAudioCatalog';
 import { soundEngine } from '../audio/soundEngine';
-import { MONSTER_BLUEPRINTS, STRATA, getSuitSymbol } from '../engine/bestiary';
+import {
+  MONSTER_BLUEPRINTS,
+  POTION_BLUEPRINTS,
+  STRATA,
+  WEAPON_BLUEPRINTS,
+  getSuitSymbol,
+} from '../engine/bestiary';
 import { findStrongestPotionOrWeapon } from '../engine/cardArt';
 import { pickDefeatTaunt, selectDefeatBosses } from '../engine/defeatTaunts';
-import { findHighestRescuedPrisoner, getPrisonerInfo } from '../engine/narration';
+import {
+  PRISONERS_BY_VALUE,
+  findHighestRescuedPrisoner,
+  getPrisonerInfo,
+} from '../engine/narration';
 import { CardArtMode, GameState, Language, ScoundrelCard } from '../engine/types';
 import { Translations } from '../i18n/translations';
 import { CardArtwork } from './CardArtwork';
@@ -461,6 +477,462 @@ export function BestiaryModal({ open, lang, artMode, t, onClose }: BestiaryModal
   );
 }
 
+interface PotionsWeaponsModalProps {
+  open: boolean;
+  lang: Language;
+  artMode: CardArtMode;
+  t: Translations;
+  onClose: () => void;
+}
+
+export function PotionsWeaponsModal({
+  open,
+  lang,
+  artMode,
+  t,
+  onClose,
+}: PotionsWeaponsModalProps) {
+  const [activeTab, setActiveTab] = useState<'all' | 'potions' | 'weapons'>('all');
+
+  if (!open) return null;
+
+  const corridorPotions = POTION_BLUEPRINTS.filter((p) => p.value <= 5);
+  const captivePotions = POTION_BLUEPRINTS.filter((p) => p.value >= 6);
+  const earlyWeapons = WEAPON_BLUEPRINTS.filter((w) => w.value <= 5);
+  const deepWeapons = WEAPON_BLUEPRINTS.filter((w) => w.value >= 6);
+
+  const showPotions = activeTab === 'all' || activeTab === 'potions';
+  const showWeapons = activeTab === 'all' || activeTab === 'weapons';
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.arsenalModalTitle}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+      onClick={onClose}
+    >
+      <div
+        className="max-h-[88vh] w-full max-w-4xl overflow-y-auto rounded-[6px] border border-[#c89b3c]/35 bg-[#16191d] p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-4 border-b border-[#eae2d0]/12 pb-4">
+          <div>
+            <h2 className="font-display text-xl font-bold text-[#f6efe0]">
+              {t.arsenalModalTitle}
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#b7ad9a]">
+              {t.arsenalIntro}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t.close}
+            className="rounded-[4px] p-2 text-[#b8ae9c] transition-colors hover:bg-[#23272e] hover:text-[#f6efe0] cursor-pointer shrink-0"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Category filter tabs */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#eae2d0]/10 pb-3.5">
+          <div
+            role="tablist"
+            aria-label={t.arsenalModalTitle}
+            className="inline-flex items-center gap-1 rounded-[4px] border border-[#eae2d0]/12 bg-[#101215] p-1"
+          >
+            {(
+              [
+                { id: 'all', label: t.arsenalTabAll },
+                { id: 'potions', label: t.arsenalTabPotions },
+                { id: 'weapons', label: t.arsenalTabWeapons },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`rounded-[3px] px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeTab === tab.id
+                    ? 'bg-[#c89b3c] text-[#14110e]'
+                    : 'text-[#bdb29f] hover:text-[#f6efe0]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {showPotions && (
+              <button
+                type="button"
+                onClick={() => soundEngine.playPotionByValue(2, true)}
+                className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#eae2d0]/14 bg-[#14171b] px-2.5 py-1 text-[11px] text-[#cfc5b3] transition-colors hover:border-[#c89b3c]/60 hover:text-[#f6efe0] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Volume1 className="h-3.5 w-3.5 text-[#c89b3c]" />
+                <span>{t.arsenalAudioWasted}</span>
+              </button>
+            )}
+            {showWeapons && (
+              <button
+                type="button"
+                onClick={() => soundEngine.playHoverCategory('weapon')}
+                className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#eae2d0]/14 bg-[#14171b] px-2.5 py-1 text-[11px] text-[#cfc5b3] transition-colors hover:border-[#c89b3c]/60 hover:text-[#f6efe0] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Volume1 className="h-3.5 w-3.5 text-[#c89b3c]" />
+                <span>{t.arsenalAudioWeaponHover}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-6 space-y-8">
+          {/* POTIONS: Corridor Alchemy (2♥–5♥) */}
+          {showPotions && (
+            <section className="space-y-3">
+              <div className="border-b border-[#eae2d0]/10 pb-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-base font-bold text-[#e0bd72]">
+                    {t.arsenalPotionsCorridorTitle}
+                  </h3>
+                  <span className="font-mono-num text-xs text-[#9c9282]">2♥ – 5♥</span>
+                </div>
+                <p className="mt-1 text-xs text-[#b7ad9a]">{t.arsenalPotionsCorridorDesc}</p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {corridorPotions.map((potion) => {
+                  const soundLabel = getPotionAudioLabel(potion.value);
+                  return (
+                    <div
+                      key={`potion-${potion.value}`}
+                      className="flex flex-col justify-between gap-2.5 rounded-[5px] border border-[#eae2d0]/10 bg-[#1c2026] p-3"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="parchment-card flex h-[76px] w-[58px] shrink-0 items-center justify-center overflow-hidden rounded-[4px] p-1">
+                          <CardArtwork
+                            imagePath={potion.imagePath}
+                            artMode={artMode}
+                            suit="hearts"
+                            isMonster={false}
+                            cardValue={potion.value}
+                            alt={potion.name[lang]}
+                            className={`h-full w-full ${
+                              artMode === 'svg'
+                                ? 'object-contain'
+                                : 'rounded-[2px] object-cover'
+                            }`}
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-display font-mono-num text-xs font-bold text-[#f6efe0]">
+                              {potion.value}
+                              <span className="text-[#ef4444]">♥</span> · +{potion.value}{' '}
+                              {t.hpLabel}
+                            </span>
+                            <span className="truncate text-[10px] text-[#a59b89]">
+                              {soundLabel[lang]}
+                            </span>
+                          </div>
+                          <p className="text-xs font-semibold text-[#efe6d5]">
+                            {potion.name[lang]}
+                          </p>
+                          <p className="text-[11px] text-[#c89b3c]/85">
+                            {potion.subtitle[lang]}
+                          </p>
+                          <p className="text-[11px] leading-snug text-[#a59b89]">
+                            {potion.lore[lang]}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 border-t border-[#eae2d0]/8 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => soundEngine.playPotionByValue(potion.value, false)}
+                          className="inline-flex items-center gap-1 rounded-[3px] border border-[#eae2d0]/14 bg-[#14171b] px-2.5 py-1 text-[11px] text-[#cfc5b3] transition-colors hover:border-[#c89b3c]/60 hover:text-[#f6efe0] whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Volume2 className="h-3 w-3 text-[#c89b3c]" />
+                          <span>{t.arsenalAudioDrink}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => soundEngine.playPotionHoverByValue(potion.value)}
+                          className="inline-flex items-center gap-1 rounded-[3px] border border-[#eae2d0]/14 bg-[#14171b] px-2.5 py-1 text-[11px] text-[#cfc5b3] transition-colors hover:border-[#c89b3c]/60 hover:text-[#f6efe0] whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Volume1 className="h-3 w-3 text-[#c89b3c]" />
+                          <span>{t.arsenalAudioHover}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* POTIONS: Deep Captives & Rare Elixirs (6♥–10♥) */}
+          {showPotions && (
+            <section className="space-y-3">
+              <div className="border-b border-[#eae2d0]/10 pb-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-base font-bold text-[#e0bd72]">
+                    {t.arsenalPotionsCaptivesTitle}
+                  </h3>
+                  <span className="font-mono-num text-xs text-[#9c9282]">6♥ – 10♥</span>
+                </div>
+                <p className="mt-1 text-xs text-[#b7ad9a]">{t.arsenalPotionsCaptivesDesc}</p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {captivePotions.map((potion) => {
+                  const prisoner = PRISONERS_BY_VALUE[potion.value];
+                  const soundLabel = getPotionAudioLabel(potion.value);
+                  return (
+                    <div
+                      key={`potion-${potion.value}`}
+                      className="flex flex-col justify-between gap-2.5 rounded-[5px] border border-[#eae2d0]/10 bg-[#1c2026] p-3"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="parchment-card flex h-[76px] w-[58px] shrink-0 items-center justify-center overflow-hidden rounded-[4px] p-1">
+                          <CardArtwork
+                            imagePath={potion.imagePath}
+                            artMode={artMode}
+                            suit="hearts"
+                            isMonster={false}
+                            cardValue={potion.value}
+                            alt={prisoner ? prisoner.title[lang] : potion.name[lang]}
+                            className={`h-full w-full ${
+                              artMode === 'svg'
+                                ? 'object-contain'
+                                : 'rounded-[2px] object-cover object-top'
+                            }`}
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-display font-mono-num text-xs font-bold text-[#f6efe0]">
+                              {potion.value}
+                              <span className="text-[#ef4444]">♥</span> · +{potion.value}{' '}
+                              {t.hpLabel}
+                            </span>
+                            <span className="truncate text-[10px] text-[#a59b89]">
+                              {soundLabel[lang]}
+                            </span>
+                          </div>
+                          <p className="text-xs font-semibold text-[#efe6d5]">
+                            {prisoner ? prisoner.title[lang] : potion.name[lang]}
+                          </p>
+                          <p className="text-[11px] text-[#c89b3c]/85">
+                            {potion.name[lang]} · {potion.subtitle[lang]}
+                          </p>
+                          <p className="text-[11px] leading-snug text-[#a59b89]">
+                            {potion.lore[lang]}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 border-t border-[#eae2d0]/8 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => soundEngine.playPotionByValue(potion.value, false)}
+                          className="inline-flex items-center gap-1 rounded-[3px] border border-[#eae2d0]/14 bg-[#14171b] px-2.5 py-1 text-[11px] text-[#cfc5b3] transition-colors hover:border-[#c89b3c]/60 hover:text-[#f6efe0] whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Volume2 className="h-3 w-3 text-[#c89b3c]" />
+                          <span>{t.arsenalAudioRescue}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => soundEngine.playPotionHoverByValue(potion.value)}
+                          className="inline-flex items-center gap-1 rounded-[3px] border border-[#eae2d0]/14 bg-[#14171b] px-2.5 py-1 text-[11px] text-[#cfc5b3] transition-colors hover:border-[#c89b3c]/60 hover:text-[#f6efe0] whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Volume1 className="h-3 w-3 text-[#c89b3c]" />
+                          <span>{t.arsenalAudioHover}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* WEAPONS: Threshold & Catacomb Iron (2♦–5♦) */}
+          {showWeapons && (
+            <section className="space-y-3">
+              <div className="border-b border-[#eae2d0]/10 pb-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-base font-bold text-[#e0bd72]">
+                    {t.arsenalWeaponsEarlyTitle}
+                  </h3>
+                  <span className="font-mono-num text-xs text-[#9c9282]">2♦ – 5♦</span>
+                </div>
+                <p className="mt-1 text-xs text-[#b7ad9a]">{t.arsenalWeaponsEarlyDesc}</p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {earlyWeapons.map((weapon) => {
+                  const audioProfile = getWeaponAudioProfile(weapon.value);
+                  return (
+                    <div
+                      key={`weapon-${weapon.value}`}
+                      className="flex flex-col justify-between gap-2.5 rounded-[5px] border border-[#eae2d0]/10 bg-[#1c2026] p-3"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="parchment-card flex h-[76px] w-[58px] shrink-0 items-center justify-center overflow-hidden rounded-[4px] p-1">
+                          <CardArtwork
+                            imagePath={weapon.imagePath}
+                            artMode={artMode}
+                            suit="diamonds"
+                            isMonster={false}
+                            cardValue={weapon.value}
+                            alt={weapon.name[lang]}
+                            className={`h-full w-full ${
+                              artMode === 'svg'
+                                ? 'object-contain'
+                                : 'rounded-[2px] object-cover'
+                            }`}
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-display font-mono-num text-xs font-bold text-[#f6efe0]">
+                              {weapon.value}
+                              <span className="text-[#ef4444]">♦</span> · {t.arsenalPowerLabel}{' '}
+                              {weapon.value}
+                            </span>
+                            <span className="truncate text-[10px] text-[#a59b89]">
+                              {audioProfile.soundLabel[lang]}
+                            </span>
+                          </div>
+                          <p className="text-xs font-semibold text-[#efe6d5]">
+                            {weapon.name[lang]}
+                          </p>
+                          <p className="text-[11px] text-[#c89b3c]/85">
+                            {weapon.subtitle[lang]} · {t.arsenalUnscathedPrefix} {weapon.value}♣/♠{' '}
+                            {t.arsenalUnscathedSuffix}
+                          </p>
+                          <p className="text-[11px] leading-snug text-[#a59b89]">
+                            {weapon.lore[lang]}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 border-t border-[#eae2d0]/8 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => soundEngine.playWeaponByValue(weapon.value)}
+                          className="inline-flex items-center gap-1 rounded-[3px] border border-[#eae2d0]/14 bg-[#14171b] px-2.5 py-1 text-[11px] text-[#cfc5b3] transition-colors hover:border-[#c89b3c]/60 hover:text-[#f6efe0] whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Swords className="h-3 w-3 text-[#c89b3c]" />
+                          <span>{t.arsenalAudioEquip}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* WEAPONS: Noble Steel & Abyssal Relics (6♦–10♦) */}
+          {showWeapons && (
+            <section className="space-y-3">
+              <div className="border-b border-[#eae2d0]/10 pb-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-base font-bold text-[#e0bd72]">
+                    {t.arsenalWeaponsDeepTitle}
+                  </h3>
+                  <span className="font-mono-num text-xs text-[#9c9282]">6♦ – 10♦</span>
+                </div>
+                <p className="mt-1 text-xs text-[#b7ad9a]">{t.arsenalWeaponsDeepDesc}</p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {deepWeapons.map((weapon) => {
+                  const audioProfile = getWeaponAudioProfile(weapon.value);
+                  return (
+                    <div
+                      key={`weapon-${weapon.value}`}
+                      className="flex flex-col justify-between gap-2.5 rounded-[5px] border border-[#eae2d0]/10 bg-[#1c2026] p-3"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="parchment-card flex h-[76px] w-[58px] shrink-0 items-center justify-center overflow-hidden rounded-[4px] p-1">
+                          <CardArtwork
+                            imagePath={weapon.imagePath}
+                            artMode={artMode}
+                            suit="diamonds"
+                            isMonster={false}
+                            cardValue={weapon.value}
+                            alt={weapon.name[lang]}
+                            className={`h-full w-full ${
+                              artMode === 'svg'
+                                ? 'object-contain'
+                                : 'rounded-[2px] object-cover'
+                            }`}
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-display font-mono-num text-xs font-bold text-[#f6efe0]">
+                              {weapon.value}
+                              <span className="text-[#ef4444]">♦</span> · {t.arsenalPowerLabel}{' '}
+                              {weapon.value}
+                            </span>
+                            <span className="truncate text-[10px] text-[#a59b89]">
+                              {audioProfile.soundLabel[lang]}
+                            </span>
+                          </div>
+                          <p className="text-xs font-semibold text-[#efe6d5]">
+                            {weapon.name[lang]}
+                          </p>
+                          <p className="text-[11px] text-[#c89b3c]/85">
+                            {weapon.subtitle[lang]} · {t.arsenalUnscathedPrefix} {weapon.value}♣/♠{' '}
+                            {t.arsenalUnscathedSuffix}
+                          </p>
+                          <p className="text-[11px] leading-snug text-[#a59b89]">
+                            {weapon.lore[lang]}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 border-t border-[#eae2d0]/8 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => soundEngine.playWeaponByValue(weapon.value)}
+                          className="inline-flex items-center gap-1 rounded-[3px] border border-[#eae2d0]/14 bg-[#14171b] px-2.5 py-1 text-[11px] text-[#cfc5b3] transition-colors hover:border-[#c89b3c]/60 hover:text-[#f6efe0] whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Swords className="h-3 w-3 text-[#c89b3c]" />
+                          <span>{t.arsenalAudioEquip}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <div className="mt-6 flex justify-end border-t border-[#eae2d0]/12 pt-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-[4px] border border-[#c89b3c]/60 bg-[#c89b3c] px-5 py-2 text-xs font-semibold text-[#14110e] hover:bg-[#e0b85c] cursor-pointer"
+          >
+            {t.close}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 interface AboutModalProps {
   open: boolean;
   t: Translations;
@@ -765,6 +1237,8 @@ interface EndGameOverlayProps {
   bestScore: number | null;
   isRetracted?: boolean;
   victoryNonce?: number;
+  justUnlockedArsenal?: boolean;
+  onOpenArsenal?: () => void;
   onPlayAgain: () => void;
 }
 
@@ -776,6 +1250,8 @@ export function EndGameOverlay({
   bestScore,
   isRetracted = false,
   victoryNonce = 0,
+  justUnlockedArsenal = false,
+  onOpenArsenal,
   onPlayAgain,
 }: EndGameOverlayProps) {
   const isEndPhase = state.phase === 'VICTORY' || state.phase === 'DEFEAT';
@@ -1083,6 +1559,22 @@ export function EndGameOverlay({
               </span>
             ))}
           </div>
+        </div>
+      )}
+
+      {justUnlockedArsenal && onOpenArsenal && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#c89b3c]/25 pt-3 text-xs">
+          <span className="inline-flex items-center gap-1.5 text-[#dfd5c2]">
+            <FlaskConical className="h-3.5 w-3.5 shrink-0 text-[#e0bd72]" />
+            <span>{t.arsenalUnlockedNotice}</span>
+          </span>
+          <button
+            type="button"
+            onClick={onOpenArsenal}
+            className="font-semibold text-[#e0bd72] underline decoration-[#c89b3c]/50 underline-offset-3 transition-colors hover:text-[#f8f2e5] whitespace-nowrap cursor-pointer"
+          >
+            {t.arsenalOpenUnlockedAction}
+          </button>
         </div>
       )}
 

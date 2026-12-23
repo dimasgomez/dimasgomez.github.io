@@ -479,6 +479,17 @@ class SoundEngine {
     });
   }
 
+  public playWeaponByValue(value: number) {
+    const profile = getWeaponAudioProfile(value);
+    const candidates = [
+      ...expandAudioExtensions(`/assets/audio/cards/diamonds-${value}.wav`),
+      ...expandAudioExtensions(profile.wavPath),
+    ];
+    this.playBufferOrFallback(candidates, (ctx, startAt) => {
+      playWeaponEquipSynth(ctx, profile.family, startAt);
+    });
+  }
+
   public playWeaponFamily(family: WeaponSoundFamily) {
     this.playBufferOrFallback(
       expandAudioExtensions(`/assets/audio/weapons/${family}.wav`),

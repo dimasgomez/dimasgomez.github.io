@@ -1,0 +1,204 @@
+ls -R public/assets/
+public/assets/:
+aistudio  audio  bg  cards  etc  lista_midias.txt
+
+public/assets/aistudio:
+20261206_07h03_cartas_hierarquia.dump_d9db0bfd.md
+20261207_16h59_audio_files_83701618.txt
+20261209_06h08.dump_3aea6ae9.md
+bastard_sword_15c1596e.wav
+battle_axe_ecd11e3a.wav
+bow_68ba870d.wav
+club_8367b3b9.wav
+deal_49defb74.wav
+deep-impact_21f4e368.wav
+dragon_battle_febe1443.wav
+dragon_enter_88cc7dd0.wav
+flee_2439c415.wav
+ghoul_battle_163659c6.wav
+ghoul_enter_307706c3.wav
+goblin_battle_d2f2b93b.wav
+goblin_c_battle_ad3594c8.wav
+goblin_c_enter_df32e498.wav
+goblin_enter_c_05fbe6bd.wav
+goblin_s_battle_a8d20400.wav
+goblin_s_enter_f343bd95.wav
+greatsword_15c1596e.wav
+hand_axe_bca4b0a0.mp3
+hobgoblin_c_battle_3781548a.wav
+hobgoblin_c_enter_d76337ab.wav
+hobgoblin_s_battle_7071bcab.wav
+hobgoblin_s_enter_3b00e59b.wav
+hover_monster_3a5d5059.wav
+hover_potion_04b276dc.wav
+hover_weapon_c52922bf.wav
+image_f8e115c8.png
+instalacao_20261209_06h09_928efa80.txt
+install_20261209_23h34.sh_f956cdb7.txt
+knife_drop_6e61d022.wav
+lich_battle_a8a96413.wav
+lich_enter_7682eb9f.wav
+lista_assets_20261209_05h12_c120e346.txt
+longsword_15c1596e.wav
+manifest_6c9298dd.json
+media_assets_20261209_18h35_2bf4304e.txt
+ogre_battle_8374542d.wav
+ogre_enter_1d2c7d2a.wav
+open_bg_01_7df0367b.webp
+open_bg_02_606c6b98.webp
+opening_a1622b08.wav
+ost_01_845c0069.wav
+Scoundrel_869189aa.md
+short_sword_059f51e4.mp3
+sistema_pastas_20261209_18h34_11e04b37.txt
+skeleton_battle_e0c4809d.wav
+skeleton_enter_c090fc0e.wav
+slime_battle_aa9e9e33.wav
+slime_enter_6aa719a2.wav
+spear_52e213a8.wav
+succubus_battle_9f3e26dc.wav
+succubus_enter_6cd6e7ab.wav
+troll_battle_8aaa371e.wav
+troll_enter_1d2c7d2a.wav
+vampire_king_battle_dd22f908.wav
+vampire_king_enter_b3fbdbc4.wav
+vampire_king_enter_ebc296f3.mp3
+vampire_queen_battle_16677232.wav
+vampire_queen_enter_9ca5b0ba.wav
+wraith_battle_52577f93.wav
+wraith_enter_2e3069b0.wav
+
+public/assets/audio:
+ambient  manifest.json  music    README.md  sfx
+cards    monsters       potions  rooms      weapons
+
+public/assets/audio/ambient:
+amb_01.wav  amb_02.wav  amb_03.wav  amb_04.mp3  amb_05.wav  amb_06.wav
+
+public/assets/audio/cards:
+goblin_c_battle.wav  goblin_s_enter.wav      hobgoblin_s_battle.wav
+goblin_c_enter.wav   hobgoblin_c_battle.wav  hobgoblin_s_enter.wav
+goblin_s_battle.wav  hobgoblin_c_enter.wav
+
+public/assets/audio/monsters:
+dragon_battle.wav       hobgoblin_enter_c.wav  succubus_battle.wav
+dragon_enter.wav        hobgoblin_enter_s.wav  succubus_enter.wav
+ghoul_battle.wav        hobgoblin_s_enter.wav  troll_battle.wav
+ghoul_enter.wav         lich_battle.wav        troll_enter.wav
+goblin_battle_c.wav     lich_enter.wav         vampire_king_battle.wav
+goblin_battle_s.wav     ogre_battle.wav        vampire_king_enter.mp3
+goblin_battle.wav       ogre_enter.wav         vampire_king_enter.wav
+goblin_enter_c.wav      skeleton_battle.wav    vampire_queen_battle.wav
+goblin_enter_s.wav      skeleton_enter.wav     vampire_queen_enter.wav
+hobgoblin_battle_c.wav  slime_battle.wav       wraith_battle.wav
+hobgoblin_battle_s.wav  slime_enter.wav        wraith_enter.wav
+
+public/assets/audio/music:
+opening.wav  ost_01.ref  ost_01.wav
+
+public/assets/audio/potions:
+potion_06.wav  potion_10.wav       potion_minor.wav
+potion_09.wav  potion_greater.wav  potion_wasted.wav
+
+public/assets/audio/rooms:
+
+public/assets/audio/sfx:
+deal.wav         flee.wav           hover_potion.wav
+deep-impact.wav  hover_monster.wav  hover_weapon.wav
+
+public/assets/audio/weapons:
+bastard_sword.wav  bow.wav   greatsword.wav  knife_drop.wav  short_sword.mp3
+battle_axe.wav     club.wav  hand_axe.mp3    longsword.wav   spear.wav
+
+public/assets/bg:
+bkp             open_bg_01.webp  open_bg_02.webp
+open_bg_01.mp4  open_bg_02.mp4   README.md
+
+public/assets/bg/bkp:
+open_bg_01.jpg  open_bg_02.jpg
+
+public/assets/cards:
+foto  ilustra  svg  svg_d  svg_n
+
+public/assets/cards/foto:
+img_20261208_063916_4.png  monster_vampire_queen_s.png  README.md
+
+public/assets/cards/ilustra:
+bkp                           potion_03.webp
+monster_dragon_c.webp         potion_04.webp
+monster_dragon_s.webp         potion_05.webp
+monster_ghoul_c.webp          potion_06.webp
+monster_ghoul_s.webp          potion_07.webp
+monster_goblin_c.webp         potion_08.webp
+monster_goblin_s.webp         potion_09_escape_01.webp
+monster_hobgoblin_c.webp      potion_09_escape_02.webp
+monster_hobgoblin_s.webp      potion_09_escape_03.webp
+monster_lich_c.webp           potion_09_escape_04.webp
+monster_lich_s.webp           potion_09_escape_05.webp
+monster_ogre_c.webp           potion_09_escape_06.webp
+monster_ogre_s.webp           potion_09_escape_07.webp
+monster_skeleton_c.webp       potion_09_escape_08.webp
+monster_skeleton_s.webp       potion_09.webp
+monster_slime.webp            potion_10_escape_01.webp
+monster_succubus_c.webp       potion_10_escape_02.webp
+monster_succubus_s.webp       potion_10_escape_03.webp
+monster_troll_c.webp          potion_10.webp
+monster_troll_s.webp          README.md
+monster_vampire_king_c.webp   weapon_axe.webp
+monster_vampire_king_s.webp   weapon_dagger.webp
+monster_vampire_queen_c.webp  weapon_halberd.webp
+monster_vampire_queen_s.webp  weapon_hand.webp
+monster_wraith_c.webp         weapon_longsword.webp
+monster_wraith_s.webp         weapon_runeblade.webp
+potion_02.webp
+
+public/assets/cards/ilustra/bkp:
+monster_dragon_c.png     monster_succubus_s.png       potion_09_escape_01.png
+monster_dragon_s.png     monster_troll_c.png          potion_09_escape_02.png
+monster_ghoul_c.png      monster_troll_s.png          potion_09_escape_03.png
+monster_ghoul_s.png      monster_vampire_king_c.png   potion_09_escape_04.png
+monster_goblin_c.png     monster_vampire_king_s.png   potion_09_escape_05.png
+monster_goblin_s.png     monster_vampire_queen_c.png  potion_09_escape_06.png
+monster_hobgoblin_c.png  monster_vampire_queen_s.png  potion_09_escape_07.png
+monster_hobgoblin_s.png  monster_wraith_c.png         potion_09_escape_08.png
+monster_lich_c.png       monster_wraith_s.png         potion_09.png
+monster_lich_s.png       potion_02.png                potion_10.png
+monster_ogre_c.png       potion_03.png                weapon_axe.png
+monster_ogre_s.png       potion_04.png                weapon_dagger.png
+monster_skeleton_c.png   potion_05.png                weapon_halberd.png
+monster_skeleton_s.png   potion_06.png                weapon_hand.png
+monster_slime.png        potion_07.png                weapon_longsword.png
+monster_succubus_c.png   potion_08.png                weapon_runeblade.png
+
+public/assets/cards/svg:
+card_back.svg          monster_slime.svg          potion_minor.svg
+monster_dragon.svg     monster_succubus.svg       unarmed_fist.svg
+monster_ghoul.svg      monster_troll.svg          weapon_axe.svg
+monster_goblin.svg     monster_vampire_king.svg   weapon_dagger.svg
+monster_hobgoblin.svg  monster_vampire_queen.svg  weapon_halberd.svg
+monster_lich.svg       monster_wraith.svg         weapon_longsword.svg
+monster_ogre.svg       potion_elixir.svg          weapon_runeblade.svg
+monster_skeleton.svg   potion_greater.svg
+
+public/assets/cards/svg_d:
+card_back.svg          monster_slime.svg          potion_minor.svg
+monster_dragon.svg     monster_succubus.svg       unarmed_fist.svg
+monster_ghoul.svg      monster_troll.svg          weapon_axe.svg
+monster_goblin.svg     monster_vampire_king.svg   weapon_dagger.svg
+monster_hobgoblin.svg  monster_vampire_queen.svg  weapon_halberd.svg
+monster_lich.svg       monster_wraith.svg         weapon_longsword.svg
+monster_ogre.svg       potion_elixir.svg          weapon_runeblade.svg
+monster_skeleton.svg   potion_greater.svg
+
+public/assets/cards/svg_n:
+card_back.svg          monster_slime.svg          potion_minor.svg
+monster_dragon.svg     monster_succubus.svg       unarmed_fist.svg
+monster_ghoul.svg      monster_troll.svg          weapon_axe.svg
+monster_goblin.svg     monster_vampire_king.svg   weapon_dagger.svg
+monster_hobgoblin.svg  monster_vampire_queen.svg  weapon_halberd.svg
+monster_lich.svg       monster_wraith.svg         weapon_longsword.svg
+monster_ogre.svg       potion_elixir.svg          weapon_runeblade.svg
+monster_skeleton.svg   potion_greater.svg
+
+public/assets/etc:
+open_bg_03.mp4
